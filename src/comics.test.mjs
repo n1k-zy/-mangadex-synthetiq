@@ -95,6 +95,9 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
       }
       if (url.pathname.endsWith("/feed")) assert.deepEqual(q.getAll("contentRating[]"), url.pathname.includes(BEASTARS) ? ["safe", "suggestive"] : ["safe"]);
       if ([BEASTARS, uuid(9)].some((id) => url.pathname === `/manga/${id}`)) return json({ data: { ...manga(9, { contentRating: "suggestive" }), id: url.pathname.slice(7) } });
+      // Titre 6 : en cours, avec des trous entre les chapitres 1 et 10.
+      if (url.pathname === `/manga/${uuid(6)}/feed`) return json({ total: 2, data: ["1", "10"].map((chapter) => ({ id: chapter, attributes: { chapter, pages: 9 }, relationships: [] })) });
+      if (url.pathname === `/manga/${uuid(5)}`) return json({ data: index[3] });
       if (url.pathname.endsWith("/feed")) return json({ total: 5, data: [
         { id: "ext", attributes: { chapter: "1", pages: 0, externalUrl: "https://editeur.example" }, relationships: [] },
         { id: "a", attributes: { volume: "1", chapter: "1", title: "Début", pages: 9 }, relationships: [{ type: "scanlation_group", attributes: { name: "Équipe" } }] },
@@ -291,4 +294,19 @@ test("les grands titres choisis à la main sont ajoutés et lisibles, les autres
   assert.equal((await call("extractDetails", BEASTARS)).id, BEASTARS);
   assert.ok((await call("extractChapters", BEASTARS)).length);
   await assert.rejects(call("extractDetails", uuid(9)), /tout public/);
+});
+
+test("les mangas auxquels il manque des chapitres français sont marqués « Incomplet », avec le compte sur la fiche", async () => {
+  const built = await load({ name: "manga-fr", origin: "ja" }).call("buildCatalogue");
+  const { call } = load({ name: "manga-fr", origin: "ja", catalogue: built });
+  const all = [];
+  for (let page = 1, more = true; more; page += 1) {
+    const result = await call("discoveryFeed", "popular", page);
+    all.push(...titles(result));
+    more = result.hasMore;
+  }
+  assert.deepEqual(all.filter((title) => title.startsWith("Incomplet")).sort(), ["Incomplet · Titre 5", "Incomplet · Titre 6"]);
+  const details = await call("extractDetails", uuid(5));
+  assert.equal(details.title, "Incomplet · Titre 5");
+  assert.match(details.description, /^Incomplet en français : 2 chapitres lisibles sur 50\./);
 });

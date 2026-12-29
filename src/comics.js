@@ -204,7 +204,8 @@
     genres: [manga.attributes.publicationDemographic, ...(manga.attributes.tags || []).map((tag) => tag.attributes.name.en)].filter(Boolean), kt: linkID(manga, "kt"), al: linkID(manga, "al"),
     last: manga.attributes.status === "completed" ? Number(manga.attributes.lastChapter) || 0 : 0,
   });
-  const itemOf = ({ id, title, cover }) => ({ id, title, href: `https://mangadex.org/title/${id}`, image: cover || covers.get(id) || "" });
+  // « Incomplet » est placé devant : l'app coupe la fin des titres longs.
+  const itemOf = ({ id, title, cover, partial }) => ({ id, title: partial ? `Incomplet · ${title}` : title, href: `https://mangadex.org/title/${id}`, image: cover || covers.get(id) || "" });
   const uniqueMangas = (chapters) => [...new Map(chapters.flatMap((chapter) => related(chapter, "manga")).map((manga) => [manga.id, manga])).values()];
 
   const startsHere = (chapter) => chapter.attributes.chapter !== null
@@ -323,7 +324,7 @@
     return {
       ...item,
       cover: item.image,
-      description: summaryOf(description.fr) || "Résumé pas encore disponible en français.",
+      description: (entry.partial ? `Incomplet en français : ${entry.partial}.\n\n` : "") + (summaryOf(description.fr) || "Résumé pas encore disponible en français."),
       author: [...new Set([...related(manga, "author"), ...related(manga, "artist")].map((r) => text(r.attributes.name)))].filter(Boolean).join(", "),
       status: STATUS[status] || "",
       genres: [DEMOGRAPHICS[publicationDemographic], ...tags.map((tag) => GENRES[tag.attributes.name.en])].filter(Boolean),
@@ -399,11 +400,13 @@
     return found;
   }
 
-  // Terminée, et au moins 95 % des chapitres sont lisibles en français.
-  async function isComplete({ id, last }) {
-    if (last < 2) return false;
+  // Compare les chapitres lisibles en français au total : le dernier chapitre d'une série terminée, sinon le plus grand numéro traduit.
+  async function coverage({ id, last }) {
     const numbers = (await extractChapters(id).catch(() => [])).map(({ number }) => Math.floor(number)).filter((number) => number >= 1);
-    return new Set(numbers).size >= last * 0.95;
+    const read = new Set(numbers).size;
+    const total = Math.floor(last) || Math.max(0, ...numbers);
+    const enough = read >= total * 0.95;
+    return { complete: last >= 2 && enough, partial: read && !enough ? `${read} chapitre${read > 1 ? "s lisibles" : " lisible"} sur ${total}` : undefined };
   }
 
   // Réservé à tools/catalogue.mjs : l'app ignore ce qui n'est pas annoncé dans le manifeste.
@@ -418,12 +421,11 @@
     const ranking = await anilistRanking(mangas);
     const popularity = ({ al }) => (ranking.get(al) || { popularity: 0 }).popularity;
     const sorted = mangas.filter(({ id }) => covers.get(id)).sort((a, b) => popularity(b) - popularity(a));
-    const complete = new Set();
-    // shortcut: les 800 plus connus, à une requête chacun ; au-delà, la préparation durerait trop longtemps.
-    if (ORIGIN === "ja") for (const manga of sorted.slice(0, 800)) if (await isComplete(manga)) complete.add(manga.id);
+    const covered = new Map();
+    if (ORIGIN === "ja") for (const group of chunks(sorted, 5)) await Promise.all(group.map(async (manga) => covered.set(manga.id, await coverage(manga))));
     return sorted.map(({ kt, al, last, ...manga }) => ({
-      ...manga, cover: covers.get(manga.id),
-      genres: [(ranking.get(al) || {}).anime && "Anime", complete.has(manga.id) && "Complet", ...manga.genres].filter(Boolean),
+      ...manga, cover: covers.get(manga.id), partial: (covered.get(manga.id) || {}).partial,
+      genres: [(ranking.get(al) || {}).anime && "Anime", (covered.get(manga.id) || {}).complete && "Complet", ...manga.genres].filter(Boolean),
     }));
   }
 
