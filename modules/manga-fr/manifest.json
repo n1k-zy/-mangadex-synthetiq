@@ -2,7 +2,7 @@
   "id": "manga-fr",
   "familyID": "manga-fr",
   "name": "Manga FR",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "language": "fr",
   "contentType": "pageImages",
   "contentRating": "suggestive",
@@ -34,7 +34,7 @@
   ],
   "entry": {
     "path": "modules/manga-fr/index.js",
-    "sha256": "807a07bfa4f31e3ce2eea1293803a4c8c8c4f144518980ba546330e4ab0379c2"
+    "sha256": "b83df9251112f4908523b6926f8cabd5a1fde1533db457b40fe1a0a49af231e8"
   },
   "icon": {
     "path": "modules/manga-fr/icon.png",

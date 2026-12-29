@@ -1,5 +1,6 @@
 // Webtoons coréens et mangas japonais traduits en français (API publique de MangaDex). Seuls sont listés
 // les titres tout public lisibles depuis le début, plus les grands titres de PICKED ; tous ont une couverture.
+// Le catalogue préparé de Manga FR ajoute les mangas dont le français commence plus tard (lateStarters).
 // Source commune de Webtoons FR et Manga FR : tools/build.mjs en fait deux fichiers.
 // La liste des titres est préparée d'avance (catalogue/, refaite par GitHub Actions) ; sans elle, elle est
 // demandée en direct. Les chapitres sont toujours lus en direct.
@@ -37,6 +38,17 @@
     "c727d921-4294-455b-9bcc-2f0c7d29cd9a", // Rokudenashi Blues
     "e8d89021-c5e3-4f1c-aa21-fd275344b136", // Toaru Kagaku no Accelerator
     "73d421a5-382c-41d5-8dfc-ef54db140a3b", // Code Geass: Oz the Reflection
+    "a77742b1-befd-49a4-bff5-1ad4e6b0ef7b", // Chainsaw Man
+    "936f0ba5-ca65-4de4-99b1-528c02a4454d", // Hunter x Hunter en couleurs
+    "192aa767-2479-42c1-9780-8d65a2efd36a", // Gachiakuta
+    "e18fe8c6-f6dc-4f05-8462-7b2083ff9a6c", // Les Carnets de l'apothicaire
+    "643561e6-5c27-4382-95d3-8e84894a3fb6", // My Love Story with Yamada-kun at Lv999
+    "7643e9f6-8455-4a58-b7e8-bf6cd00f5251", // Tsukimichi
+    "77fd8118-61b0-4b1f-95a6-2b839d754f81", // Reincarnated as a Sword
+    "d8f1d7da-8bb1-407b-8be3-10ac2894d3c6", // Isekai Uncle
+    "0b3f409c-2bda-40b7-9d1d-1039c0b7d62a", // Hanma Baki
+    "b76a0506-5168-431b-8acc-fa340a042f93", // Tenkaichi
+    "68a2147c-7688-41a2-b1c8-8ad1eb4b9b22", // Full Metal Panic! Σ
   ] : [];
   const PICKED_RATINGS = ["safe", "suggestive"];
   const BATCH = 100;
@@ -406,12 +418,34 @@
     const read = new Set(numbers).size;
     const total = Math.floor(last) || Math.max(0, ...numbers);
     const enough = read >= total * 0.95;
-    return { complete: last >= 2 && enough, partial: read && !enough ? `${read} chapitre${read > 1 ? "s lisibles" : " lisible"} sur ${total}` : undefined };
+    const start = Math.min(...numbers) > 1 ? `, à partir du chapitre ${Math.min(...numbers)}` : "";
+    return { read, complete: last >= 2 && enough, partial: read && !enough ? `${read} chapitre${read > 1 ? "s lisibles" : " lisible"} sur ${total}${start}` : undefined };
+  }
+
+  // Mangas sans premier chapitre français. Trop longs à chercher depuis l'app : seul le catalogue préparé les contient.
+  async function lateStarters(known) {
+    const ids = new Set(known.map(({ id }) => id));
+    const mangas = new Map();
+    for (let offset = 0, total = 1; offset < Math.min(total, 10000); offset += BATCH) {
+      const payload = await mangadex("/manga", {
+        "availableTranslatedLanguage[]": ["fr"], "originalLanguage[]": [ORIGIN], "contentRating[]": ["safe"], limit: BATCH, offset, "order[createdAt]": "desc",
+      });
+      total = payload.total;
+      for (const manga of payload.data) if (!ids.has(manga.id)) mangas.set(manga.id, manga);
+    }
+    return [...mangas.values()].map(entryOf).filter(({ kt, al }) => kt || al).map((manga, i) => ({ ...manga, rank: known.length + i }));
   }
 
   // Réservé à tools/catalogue.mjs : l'app ignore ce qui n'est pas annoncé dans le manifeste.
   async function buildCatalogue() {
     const mangas = await download();
+    const covered = new Map();
+    if (ORIGIN === "ja") {
+      const late = await lateStarters(mangas);
+      for (const group of chunks([...mangas, ...late], 5)) await Promise.all(group.map(async (manga) => covered.set(manga.id, await coverage(manga))));
+      // En dessous de cinq chapitres au milieu d'une histoire, il n'y a presque rien à lire.
+      mangas.push(...late.filter(({ id }) => covered.get(id).read >= 5));
+    }
     for (let pass = 0; pass < 2; pass += 1) {
       for (const group of chunks(mangas.filter(({ id }) => !covers.has(id)), BATCH)) {
         await addCovers(group).catch(() => {});
@@ -421,8 +455,6 @@
     const ranking = await anilistRanking(mangas);
     const popularity = ({ al }) => (ranking.get(al) || { popularity: 0 }).popularity;
     const sorted = mangas.filter(({ id }) => covers.get(id)).sort((a, b) => popularity(b) - popularity(a));
-    const covered = new Map();
-    if (ORIGIN === "ja") for (const group of chunks(sorted, 5)) await Promise.all(group.map(async (manga) => covered.set(manga.id, await coverage(manga))));
     return sorted.map(({ kt, al, last, ...manga }) => ({
       ...manga, cover: covers.get(manga.id), partial: (covered.get(manga.id) || {}).partial,
       genres: [(ranking.get(al) || {}).anime && "Anime", (covered.get(manga.id) || {}).complete && "Complet", ...manga.genres].filter(Boolean),

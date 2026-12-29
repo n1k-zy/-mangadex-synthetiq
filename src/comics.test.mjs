@@ -9,6 +9,7 @@ const BEASTARS = "f5e3baad-3cd4-427c-a2ec-ad7d776b370d";
 const manga = (n, extra = {}) => ({ id: uuid(n), type: "manga", attributes: {
   title: { "ko-ro": `Titre ${n}` }, altTitles: [], description: {}, contentRating: "safe", status: "ongoing",
   publicationDemographic: n % 2 ? "shounen" : null, links: { kt: String(n), al: String(n) }, tags: [{ attributes: { name: { en: "Romance" } } }], ...extra }, relationships: [] });
+const feedOf = (numbers) => numbers.map((chapter) => ({ id: chapter, attributes: { chapter, pages: 9 }, relationships: [] }));
 const release = (m) => ({ id: `c${m.id}`, type: "chapter", attributes: {}, relationships: [m] });
 
 // 1 : titre français ; 2 : anglais, couverture AniList seule ; 3 : aucune couverture ; 5+ : remplissage
@@ -90,13 +91,20 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
       }
       if (url.pathname === "/manga") {
         assert.equal(origin, "ja");
+        // Liste complète des mangas ayant du français : 800 a six chapitres (20 à 25), 801 un seul, 1 est déjà connu.
+        if (q.has("availableTranslatedLanguage[]")) {
+          assert.deepEqual([q.getAll("availableTranslatedLanguage[]"), q.getAll("contentRating[]"), q.getAll("originalLanguage[]")], [["fr"], ["safe"], ["ja"]]);
+          return json({ total: 3, data: [index[0], manga(800), manga(801)].slice(Number(q.get("offset"))) });
+        }
         assert.deepEqual(q.getAll("contentRating[]"), ["safe", "suggestive"]);
         return json({ data: q.getAll("ids[]").map((id) => ({ ...manga(700), id })) });
       }
       if (url.pathname.endsWith("/feed")) assert.deepEqual(q.getAll("contentRating[]"), url.pathname.includes(BEASTARS) ? ["safe", "suggestive"] : ["safe"]);
       if ([BEASTARS, uuid(9)].some((id) => url.pathname === `/manga/${id}`)) return json({ data: { ...manga(9, { contentRating: "suggestive" }), id: url.pathname.slice(7) } });
       // Titre 6 : en cours, avec des trous entre les chapitres 1 et 10.
-      if (url.pathname === `/manga/${uuid(6)}/feed`) return json({ total: 2, data: ["1", "10"].map((chapter) => ({ id: chapter, attributes: { chapter, pages: 9 }, relationships: [] })) });
+      if (url.pathname === `/manga/${uuid(6)}/feed`) return json({ total: 2, data: feedOf(["1", "10"]) });
+      if (url.pathname === `/manga/${uuid(800)}/feed`) return json({ total: 6, data: feedOf(["20", "21", "22", "23", "24", "25"]) });
+      if (url.pathname === `/manga/${uuid(801)}/feed`) return json({ total: 1, data: feedOf(["30"]) });
       if (url.pathname === `/manga/${uuid(5)}`) return json({ data: index[3] });
       if (url.pathname.endsWith("/feed")) return json({ total: 5, data: [
         { id: "ext", attributes: { chapter: "1", pages: 0, externalUrl: "https://editeur.example" }, relationships: [] },
@@ -290,7 +298,8 @@ test("une réponse jetée par l'app est signalée clairement", async () => {
 
 test("les grands titres choisis à la main sont ajoutés et lisibles, les autres titres non classés tout public restent refusés", async () => {
   const { call } = load({ name: "manga-fr", origin: "ja" });
-  assert.equal((await call("searchResults", "titre 700")).items.length, 14);
+  assert.equal((await call("searchResults", "titre 700")).items.length, 24);
+  assert.equal((await call("searchResults", "titre 700", 2)).items.length, 1);
   assert.equal((await call("extractDetails", BEASTARS)).id, BEASTARS);
   assert.ok((await call("extractChapters", BEASTARS)).length);
   await assert.rejects(call("extractDetails", uuid(9)), /tout public/);
@@ -305,7 +314,9 @@ test("les mangas auxquels il manque des chapitres français sont marqués « Inc
     all.push(...titles(result));
     more = result.hasMore;
   }
-  assert.deepEqual(all.filter((title) => title.startsWith("Incomplet")).sort(), ["Incomplet · Titre 5", "Incomplet · Titre 6"]);
+  assert.deepEqual(all.filter((title) => title.startsWith("Incomplet")).sort(), ["Incomplet · Titre 5", "Incomplet · Titre 6", "Incomplet · Titre 800"]);
+  assert.equal(all.filter((title) => title === "Un été").length, 1);
+  assert.match(built.find(({ id }) => id === uuid(800)).partial, /^6 chapitres lisibles sur 25, à partir du chapitre 20$/);
   const details = await call("extractDetails", uuid(5));
   assert.equal(details.title, "Incomplet · Titre 5");
   assert.match(details.description, /^Incomplet en français : 2 chapitres lisibles sur 50\./);
