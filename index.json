@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T16:52:30Z",
+  "generatedAt": "2026-12-29T17:35:08Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
@@ -13,7 +13,7 @@
       "id": "webtoon-fr",
       "familyID": "webtoon-fr",
       "name": "Webtoons FR",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,11 +21,11 @@
       "status": "active",
       "manifest": {
         "path": "modules/webtoon-fr/manifest.json",
-        "sha256": "ae25bf9b04bd1c3071943905663a895a0918ac8837a063e6cdfb2c6738c0ab0f"
+        "sha256": "e7adf13ce3d3cbe04a16c8ffce0e9f5019301aca6d434f624c33f59c59c4fce3"
       },
       "icon": {
         "path": "modules/webtoon-fr/icon.png",
-        "sha256": "e6c5d757948d1f4a9f22f843104a61aa01f5bb7958f6f324abce2a177f5234c4"
+        "sha256": "e8230aba63faf0661e270c8a7d7d250876d3dc34e948790f9c538a47ec20add9"
       }
     },
     {
