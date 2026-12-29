@@ -2,7 +2,7 @@
   "id": "webtoon-fr",
   "familyID": "webtoon-fr",
   "name": "Webtoons FR",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "language": "fr",
   "contentType": "pageImages",
   "contentRating": "safe",
@@ -34,7 +34,7 @@
   ],
   "entry": {
     "path": "modules/webtoon-fr/index.js",
-    "sha256": "5086cf07173cd80e6ea3d1fa16f837504e70e2028da5976427af59d3e81cc93a"
+    "sha256": "b18f337f9b6c59cecea185677e56c98afab1e3cefe8f22d40aab72702c6b2399"
   },
   "icon": {
     "path": "modules/webtoon-fr/icon.png",

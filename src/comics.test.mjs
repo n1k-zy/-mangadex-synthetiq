@@ -22,15 +22,19 @@ const oneshot = { ...release(manga(600, { tags: [{ attributes: { name: { en: "On
 const bonus = { ...release(manga(601)), attributes: { chapter: null } };
 const unreadable = manga(999); // pas de chapitre 1 lisible : absent de l'index
 
-function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0, extras = false } = {}) {
+function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0, extras = false, dropped = "", parts = [] } = {}) {
   const calls = [];
   let limited = rate;
   let cut = offline;
   const json = (value, status = 200) => ({ status, json: async () => value });
   const context = vm.createContext({
     setTimeout: (fn) => setImmediate(fn),
-    async fetchv2(raw, headers, method, body) {
+    async fetchv2(raw, headers, method, body, options) {
       calls.push(raw);
+      // Sans ces deux indications, l'app jette les grosses réponses.
+      assert.ok(options.maxBytesHint >= 4 * 1024 * 1024);
+      assert.equal(options.responseClass, "json");
+      if (dropped && raw.includes(dropped)) return { status: 200, bodyDropped: true, json: async () => { throw new Error("vide"); } };
       assert.doesNotMatch(headers["User-Agent"], /Mozilla/);
       assert.doesNotMatch(raw, /[[\] ]/, "adresse mal encodée");
       const url = new URL(raw);
@@ -39,8 +43,9 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
       if (silent && raw.includes(silent)) return new Promise(() => {});
       if (cut > 0 && url.host === "api.mangadex.org") { cut -= 1; throw new Error("connexion perdue"); }
       if (url.host === "raw.githubusercontent.com") {
-        assert.equal(url.pathname, `/n1k-zy/-mangadex-synthetiq/HEAD/catalogue/${name}.json`);
-        return catalogue ? json({ titles: catalogue }) : json({}, 404);
+        const [, part] = url.pathname.match(new RegExp(`^/n1k-zy/-mangadex-synthetiq/HEAD/catalogue/${name}(?:-(\\d+))?\\.json$`));
+        if (part) return parts[part - 2] ? json({ titles: parts[part - 2] }) : json({}, 404);
+        return catalogue ? json({ titles: catalogue, parts: parts.length + 1 }) : json({}, 404);
       }
       if (url.host === "kitsu.app") {
         assert.match(headers.Accept, /vnd\.api\+json/);
@@ -239,4 +244,14 @@ test("les histoires courtes sont listées, pas les séries réduites à un bonus
   const { call } = load({ name: "manga-fr", origin: "ja", extras: true });
   assert.deepEqual(titles(await call("discoveryFeed", "courtes")), ["Titre 600"]);
   assert.deepEqual(titles(await call("searchResults", "titre 601")), []);
+});
+
+test("un catalogue en plusieurs fichiers est réuni dans l'ordre, même s'il en manque un", async () => {
+  const extra = (n) => ({ ...catalogue[0], id: uuid(n), title: `Suite ${n}`, rank: n });
+  const { call } = load({ catalogue, parts: [[extra(50)], null, [extra(51)]] });
+  assert.deepEqual(titles(await call("discoveryFeed", "popular")), ["Two", "Un été", "Suite 50", "Suite 51"]);
+});
+
+test("une réponse jetée par l'app est signalée clairement", async () => {
+  await assert.rejects(load({ dropped: "http" }).call("discoveryFeed", "popular"), /trop volumineuse/);
 });

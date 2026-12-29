@@ -9,7 +9,7 @@
   const MODULE = "webtoon-fr";
   const ORIGIN = "ko"; // « ko » : webtoons, « ja » : mangas
   const REPOSITORY = "n1k-zy/-mangadex-synthetiq";
-  const CATALOGUE = `https://raw.githubusercontent.com/${REPOSITORY}/HEAD/catalogue/${MODULE}.json`;
+  const CATALOGUE = `https://raw.githubusercontent.com/${REPOSITORY}/HEAD/catalogue/${MODULE}`;
   const API = "https://api.mangadex.org";
   // MangaDex refuse les programmes qui se font passer pour un navigateur.
   const USER_AGENT = `SynthetiqBooks-${MODULE}/1.2 (+https://github.com/${REPOSITORY})`;
@@ -84,11 +84,18 @@
     if (typeof globalThis.fetchv2 !== "function") throw new Error("Le pont réseau fetchv2 est indisponible.");
     const headers = { "User-Agent": USER_AGENT, Accept: "application/json, application/vnd.api+json, */*;q=0.8" };
     if (body) headers["Content-Type"] = "application/json";
-    const response = await globalThis.fetchv2(url, headers, body ? "POST" : "GET", body || null, { followRedirects: true });
+    const response = await globalThis.fetchv2(url, headers, body ? "POST" : "GET", body || null, {
+      followRedirects: true, maxBytesHint: 8 * 1024 * 1024, responseClass: "json", // sinon l'app jette les grosses réponses
+    });
     const status = Number(response && response.status);
     if (!(status >= 200 && status < 300)) {
       const error = new Error(`${url.split("/")[2]} a répondu HTTP ${status || "inconnu"}.`);
       error.status = status;
+      throw error;
+    }
+    if (response.bodyDropped) {
+      const error = new Error(`La réponse de ${url.split("/")[2]} est trop volumineuse pour l'app.`);
+      error.status = 413;
       throw error;
     }
     return response;
@@ -202,9 +209,10 @@
   }
 
   async function prepared() {
-    const { titles } = await getJSON(CATALOGUE);
+    const { titles, parts = 1 } = await getJSON(`${CATALOGUE}.json`);
     if (!Array.isArray(titles) || !titles.length) throw new Error("Le catalogue est vide.");
-    return titles;
+    const rest = await Promise.allSettled(range(parts - 1).map((i) => getJSON(`${CATALOGUE}-${i + 2}.json`)));
+    return titles.concat(rest.flatMap((part) => (part.value || { titles: [] }).titles));
   }
 
   function library() {

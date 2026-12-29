@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T18:11:58Z",
+  "generatedAt": "2026-12-29T18:18:23Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
@@ -13,7 +13,7 @@
       "id": "manga-fr",
       "familyID": "manga-fr",
       "name": "Manga FR",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,7 +21,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/manga-fr/manifest.json",
-        "sha256": "83a07883b2b6be0c58dd7d509e7ba0d4dd448459578c9aa52e9fdfad380add76"
+        "sha256": "4666cf51ed3631762cde5c7ed30f783bf664eb7cb2bd19c354821ee643ebe83a"
       },
       "icon": {
         "path": "modules/manga-fr/icon.png",
@@ -32,7 +32,7 @@
       "id": "webtoon-fr",
       "familyID": "webtoon-fr",
       "name": "Webtoons FR",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -40,7 +40,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/webtoon-fr/manifest.json",
-        "sha256": "49b1316e01f42bd5d63215fab642014fcb59b0d53d486bfd210ed7dda9dc0d01"
+        "sha256": "49d4725aa34e2a2fa5454bbe3fefcbf6f07f3528d95b8716bb2d49902b3486fb"
       },
       "icon": {
         "path": "modules/webtoon-fr/icon.png",
