@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:45:53Z",
+  "generatedAt": "2026-12-29T17:47:43Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
@@ -32,7 +32,7 @@
       "id": "light-novel-fr",
       "familyID": "light-novel-fr",
       "name": "Light Novels FR",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -40,18 +40,18 @@
       "status": "active",
       "manifest": {
         "path": "modules/light-novel-fr/manifest.json",
-        "sha256": "8f54a69e5e26703a403a3adb7c2948f5083b79729ef01ea1eb5faa3c5d9baa65"
+        "sha256": "64335c64a4145f947704e7f13e305d16ffaaf212874f42c27614b7e36fc34eb2"
       },
       "icon": {
         "path": "modules/light-novel-fr/icon.png",
-        "sha256": "07ddfc002e7ce5259bb0bb2f4365d98a49b29f441a792408efece6416db230c1"
+        "sha256": "e3d67b1d061060d7da8f3ac501d4724d44da35597d1d4cd3412a711c68306f7c"
       }
     },
     {
       "id": "web-novel-fr",
       "familyID": "web-novel-fr",
       "name": "Web Novels FR",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -59,11 +59,11 @@
       "status": "active",
       "manifest": {
         "path": "modules/web-novel-fr/manifest.json",
-        "sha256": "20b3095265d4ed7616c532d25ac3a5840f8f9dd64809cee72a45e378a89e4f01"
+        "sha256": "9081886d376d3efb580e6a12fa0b5384731c9a546a4715aa71de2904049a3b1e"
       },
       "icon": {
         "path": "modules/web-novel-fr/icon.png",
-        "sha256": "6b64412b607a639fcc48d483c59473f4cd362cb953d687432bc6261856f52fea"
+        "sha256": "d6f75e694c05778418025290ad9c72e3eb3cc2af0c8a448e00c63beffc8fedec"
       }
     }
   ]

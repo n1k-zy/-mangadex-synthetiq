@@ -2,7 +2,7 @@
   "id": "light-novel-fr",
   "familyID": "light-novel-fr",
   "name": "Light Novels FR",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "language": "fr",
   "contentType": "text",
   "contentRating": "unknown",
@@ -31,7 +31,7 @@
   },
   "icon": {
     "path": "modules/light-novel-fr/icon.png",
-    "sha256": "07ddfc002e7ce5259bb0bb2f4365d98a49b29f441a792408efece6416db230c1"
+    "sha256": "e3d67b1d061060d7da8f3ac501d4724d44da35597d1d4cd3412a711c68306f7c"
   },
   "limits": {
     "timeoutMilliseconds": 30000,
