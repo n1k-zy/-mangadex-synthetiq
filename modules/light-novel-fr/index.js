@@ -140,7 +140,7 @@
 
   async function discoveryHome() {
     const novels = await library();
-    const sections = [["latest", "Derniers chapitres"], ["popular", "Les plus lus"], ...SHELVES]
+    const sections = [["popular", "Les plus lus"], ...SHELVES, ["latest", "Derniers chapitres"]]
       .map(([id, title]) => ({ id, title, items: sorted(novels, id).slice(0, HOME_SIZE).map((novel) => novel.item) }));
     return { sections: sections.filter((section) => section.items.length) };
   }

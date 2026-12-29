@@ -2,7 +2,7 @@
   "id": "web-novel-fr",
   "familyID": "web-novel-fr",
   "name": "Web Novels FR",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "language": "fr",
   "contentType": "text",
   "contentRating": "unknown",
@@ -27,7 +27,7 @@
   ],
   "entry": {
     "path": "modules/web-novel-fr/index.js",
-    "sha256": "3a77ed79024a687dda9abd9f8486d45f7bbb459e60908146d234158d57a928d9"
+    "sha256": "1b00c9b3693e76efcc5943aa3d9c6ea919bf933b440340c5d1ae458f35dc5f80"
   },
   "icon": {
     "path": "modules/web-novel-fr/icon.png",

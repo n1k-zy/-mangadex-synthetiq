@@ -78,8 +78,9 @@ test("ni traduction, ni titre adulte, vide ou sans couverture", async () => {
 test("accueil : rayons classés, couvertures partout, peu de requêtes", async () => {
   const { module, calls } = load("web-novel-fr");
   const { sections } = await module.discoveryHome();
-  assert.deepEqual(ids(sections).slice(0, 3), ["latest", "popular", "action"]);
-  assert.equal(sections[0].items[0].id, "web-deux");
+  assert.deepEqual(ids(sections).slice(0, 3), ["popular", "action", "fantasy"]);
+  assert.equal(sections.at(-1).title, "Derniers chapitres");
+  assert.equal(sections.at(-1).items[0].id, "web-deux");
   for (const section of sections) for (const item of section.items) assert.match(item.image, /^https:\/\/novelfrance\.fr\/uploads\/covers\//);
   assert.ok(calls.length <= 3, `${calls.length} requêtes`);
   await module.discoveryFeed("action", 2);

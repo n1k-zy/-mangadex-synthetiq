@@ -55,11 +55,12 @@ function load({ kitsu = 200, anilist = 200, rate = 0, broken = "" } = {}) {
         const list = q.has("chapter[]") ? index : [unreadable, index[1], index[1], index[0]];
         return json({ data: list.slice(offset, offset + Number(q.get("limit"))).map(release), total: list.length });
       }
-      if (url.pathname === "/manga") {
-        assert.deepEqual(q.getAll("originalLanguage[]"), ["ko"]);
-        const list = [index[1], unreadable, ...index.slice(3, 30)];
-        const offset = Number(q.get("offset"));
-        return json({ data: list.slice(offset, offset + Number(q.get("limit"))), total: list.length });
+      if (url.pathname === "/statistics/manga") {
+        const wanted = q.getAll("manga[]");
+        assert.ok(wanted.length <= 100);
+        // Two est le plus connu, puis Un été ; les autres sont d'autant moins suivis que leur numéro est petit.
+        const follows = (id) => ({ [uuid(2)]: 9000, [uuid(1)]: 8000 })[id] ?? Number(id.slice(-12));
+        return json({ statistics: Object.fromEntries(wanted.map((id) => [id, { follows: follows(id) }])) });
       }
       if (url.pathname.endsWith("/feed")) return json({ total: 5, data: [
         { id: "ext", attributes: { chapter: "1", pages: 0, externalUrl: "https://editeur.example" }, relationships: [] },
@@ -80,16 +81,15 @@ const titles = (list) => list.items.map((item) => item.title);
 test("titres : français, sinon anglais, sinon latin ; jamais sans couverture ni chapitre 1", async () => {
   const { call } = load();
   assert.deepEqual(titles(await call("discoveryFeed", "latest")), ["Two", "Un été"]);
-  assert.equal(titles(await call("discoveryFeed", "popular"))[1], "Titre 5");
   assert.equal(titles(await call("discoveryFeed", "action")).join(), "Two");
 });
 
-test("accueil rapide : 7 requêtes MangaDex au plus, rayons tous remplis", async () => {
+test("accueil rapide : 9 requêtes MangaDex au plus, rayons tous remplis", async () => {
   const { call, calls } = load();
   const { sections } = await call("discoveryHome");
-  assert.deepEqual(sections.map((s) => s.title), ["Derniers chapitres", "Les plus suivis", "Nouveautés", "Romance", "Action"]);
+  assert.deepEqual(sections.map((s) => s.title), ["Les plus connus", "Romance", "Action", "Derniers chapitres", "Nouveautés"]);
   for (const s of sections) assert.ok(s.items.length && s.items.every((item) => item.id && item.title && item.image), s.title);
-  assert.ok(calls.filter((url) => url.includes("api.mangadex.org")).length <= 7);
+  assert.ok(calls.filter((url) => url.includes("api.mangadex.org")).length <= 9);
   const before = calls.length;
   await call("discoveryFeed", "romance", 1);
   await call("searchResults", "été", 1);
@@ -104,9 +104,27 @@ test("une couverture déjà trouvée n'est pas redemandée", async () => {
   assert.equal(calls.length, before);
 });
 
-test("un rayon en panne ne bloque pas l'accueil", async () => {
-  const { sections } = await load({ broken: "/manga?" }).call("discoveryHome");
-  assert.deepEqual(sections.map((s) => s.id), ["latest", "new", "romance", "action"]);
+test("du plus connu au moins connu, dans la liste complète, les genres et la recherche", async () => {
+  const { call } = load();
+  for (const [feed, first] of [["popular", ["Two", "Un été", "Titre 204", "Titre 203"]], ["romance", ["Un été", "Titre 204", "Titre 203"]]]) {
+    assert.deepEqual(titles(await call("discoveryFeed", feed)).slice(0, first.length), first, feed);
+  }
+  assert.deepEqual(titles(await call("searchResults", "titre 20")).slice(0, 2), ["Titre 204", "Titre 203"]);
+  assert.equal(titles(await call("discoveryFeed", "new"))[0], "Un été");
+  let count = 0;
+  for (let page = 1, more = true; more; page += 1) {
+    const result = await call("discoveryFeed", "popular", page);
+    count += result.items.length;
+    more = result.hasMore;
+  }
+  assert.equal(count, 202, "aucun webtoon ne manque dans la liste complète");
+});
+
+test("un rayon ou un classement en panne ne bloque pas l'accueil", async () => {
+  const { sections } = await load({ broken: "/statistics/" }).call("discoveryHome");
+  assert.ok(sections[0].items.length);
+  const { sections: withoutLatest } = await load({ broken: "limit=60" }).call("discoveryHome");
+  assert.deepEqual(withoutLatest.map((s) => s.id), ["popular", "romance", "action", "new"]);
   await assert.rejects(load({ broken: "api.mangadex.org" }).call("discoveryHome"), /HTTP 400/);
 });
 

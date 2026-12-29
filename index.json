@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T16:46:48Z",
+  "generatedAt": "2026-12-29T16:52:30Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
@@ -13,7 +13,7 @@
       "id": "webtoon-fr",
       "familyID": "webtoon-fr",
       "name": "Webtoons FR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,7 +21,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/webtoon-fr/manifest.json",
-        "sha256": "007457451a962781e0587601e3a79aec0c10dd4a9a6bf075ed27841d33a2b279"
+        "sha256": "ae25bf9b04bd1c3071943905663a895a0918ac8837a063e6cdfb2c6738c0ab0f"
       },
       "icon": {
         "path": "modules/webtoon-fr/icon.png",
@@ -32,7 +32,7 @@
       "id": "light-novel-fr",
       "familyID": "light-novel-fr",
       "name": "Light Novels FR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -40,7 +40,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/light-novel-fr/manifest.json",
-        "sha256": "60bcc4a8413981492cacd2830c60c886625ab3e0a112f1d29e9063c4bd847caf"
+        "sha256": "90f4d0da7dff9dfa3ae6c99362fc209aa644b39e1009339badb14a58c4baea27"
       },
       "icon": {
         "path": "modules/light-novel-fr/icon.png",
@@ -51,7 +51,7 @@
       "id": "web-novel-fr",
       "familyID": "web-novel-fr",
       "name": "Web Novels FR",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -59,7 +59,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/web-novel-fr/manifest.json",
-        "sha256": "b797eec0f3e22ca26bb08d81c77b7eec74ffb6e6bf318587d515e8629f3cda22"
+        "sha256": "d8c66237ecf518f76521e5fa0e21183a2ea2dce9ec78234e7b54ed7215892ca7"
       },
       "icon": {
         "path": "modules/web-novel-fr/icon.png",

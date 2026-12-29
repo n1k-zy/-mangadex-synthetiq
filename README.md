@@ -18,6 +18,7 @@ Dans Synthetiq Books, ajoute l'adresse de ce dépôt aux sources, puis installe 
 - Les titres pour adultes sont écartés, les chapitres payants ou réservés aussi.
 - NovelFrance ne sépare pas light novels et web novels dans les créations originales : le tri se fait ici, d'après le genre.
 - Les traductions de romans vendus dans le commerce ne sont pas reprises.
+- Chaque liste va du plus connu au moins connu : nombre de lecteurs abonnés sur MangaDex, nombre de vues sur NovelFrance.
 - Tout est lu en direct : un nouveau titre ou chapitre apparaît sans mise à jour du module.
 
 ## Crédits et droits

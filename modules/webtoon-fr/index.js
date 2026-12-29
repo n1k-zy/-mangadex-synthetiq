@@ -14,7 +14,7 @@
   const BATCH = 100;
   const PAGE_SIZE = 24;
   const HOME_SIZE = 15;
-  const RANKING_SIZE = 60;
+  const LATEST_SIZE = 60;
   const TTL = 10 * 60 * 1000;
   const BURST = 5; // MangaDex accepte 5 requêtes par seconde
   const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
@@ -148,7 +148,13 @@
   const itemOf = (manga) => ({ id: manga.id, title: titleOf(manga), href: `https://mangadex.org/title/${manga.id}`, image: covers.get(manga.id) });
   const uniqueMangas = (chapters) => [...new Map(chapters.flatMap((chapter) => related(chapter, "manga")).map((manga) => [manga.id, manga])).values()];
 
-  // L'index : tous les webtoons dont le chapitre 1 est lisible en français, du plus récent au plus ancien.
+  // Nombre de lecteurs qui suivent chaque webtoon sur MangaDex. Sans réponse, on garde l'ordre d'arrivée.
+  async function popularity(mangas) {
+    const pages = await Promise.allSettled(chunks(mangas, BATCH).map((group) => mangadex("/statistics/manga", { "manga[]": group.map((manga) => manga.id) })));
+    return new Map(pages.flatMap((page) => Object.entries((page.value || {}).statistics || {})).map(([id, { follows }]) => [id, Number(follows) || 0]));
+  }
+
+  // L'index : tous les webtoons dont le chapitre 1 est lisible en français, par date (recent) et par notoriété (known).
   async function download() {
     const page = (number) => mangadex("/chapter", {
       ...READABLE, "chapter[]": ["1"], limit: BATCH, offset: number * BATCH, "order[readableAt]": "desc", "includes[]": ["manga"],
@@ -157,7 +163,9 @@
     const pages = await Promise.all(range(5).map(page));
     const count = Math.min(Math.ceil(pages[0].total / BATCH), 100);
     if (count > 5) pages.push(...await Promise.all(range(count - 5).map((i) => page(i + 5))));
-    return uniqueMangas(pages.flatMap((entry) => entry.data)).filter((manga) => linkID(manga, "kt") || linkID(manga, "al"));
+    const recent = uniqueMangas(pages.flatMap((entry) => entry.data)).filter((manga) => linkID(manga, "kt") || linkID(manga, "al"));
+    const follows = await popularity(recent);
+    return { recent, known: [...recent].sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0)) };
   }
 
   function library() {
@@ -170,25 +178,21 @@
     return index;
   }
 
-  // Classements de MangaDex, réduits aux webtoons de l'index.
-  const ranking = {
-    latest: async () => uniqueMangas((await mangadex("/chapter", { ...READABLE, limit: RANKING_SIZE, "order[readableAt]": "desc", "includes[]": ["manga"] })).data),
-    popular: async () => (await mangadex("/manga", {
-      "originalLanguage[]": ["ko"], "availableTranslatedLanguage[]": ["fr"], "contentRating[]": ["safe"], hasAvailableChapters: "true",
-      limit: RANKING_SIZE, "order[followedCount]": "desc",
-    })).data,
-  };
+  async function latest() {
+    const [{ recent }, payload] = await Promise.all([
+      library(), mangadex("/chapter", { ...READABLE, limit: LATEST_SIZE, "order[readableAt]": "desc", "includes[]": ["manga"] }),
+    ]);
+    const readable = new Set(recent.map((manga) => manga.id));
+    return uniqueMangas(payload.data).filter((manga) => readable.has(manga.id));
+  }
 
   async function feed(name) {
-    if (ranking[name]) {
-      const [mangas, ranked] = await Promise.all([library(), ranking[name]()]);
-      const known = new Set(mangas.map((manga) => manga.id));
-      return ranked.filter((manga) => known.has(manga.id));
-    }
-    if (name === "new") return library();
+    if (name === "latest") return latest();
+    if (name === "new") return (await library()).recent;
+    if (name === "popular") return (await library()).known;
     const [, , genres] = SHELVES.find(([id]) => id === name) || [];
     if (!genres) throw new Error(`Rayon inconnu : ${name}`);
-    return (await library()).filter((manga) => manga.attributes.tags.some((tag) => genres.includes(tag.attributes.name.en)));
+    return (await library()).known.filter((manga) => manga.attributes.tags.some((tag) => genres.includes(tag.attributes.name.en)));
   }
 
   async function cut(mangas, page) {
@@ -212,14 +216,14 @@
     if (!value) return discoveryFeed("popular", page);
     if (value.startsWith("__feed:")) return discoveryFeed(value.slice(7), page);
     const words = plain(value).split(/\s+/);
-    return cut((await library()).filter((manga) => {
+    return cut((await library()).known.filter((manga) => {
       const names = namesOf(manga).map(([, name]) => plain(name)).join(" ");
       return words.every((word) => names.includes(word));
     }), page);
   }
 
   async function discoveryHome() {
-    const shelves = [["latest", "Derniers chapitres"], ["popular", "Les plus suivis"], ["new", "Nouveautés"], ...SHELVES];
+    const shelves = [["popular", "Les plus connus"], ...SHELVES, ["latest", "Derniers chapitres"], ["new", "Nouveautés"]];
     // Un rayon en panne ne doit pas vider tout l'accueil.
     const settled = await Promise.allSettled(shelves.map(async ([name]) => (await feed(name)).slice(0, HOME_SIZE)));
     if (settled.every((shelf) => shelf.status === "rejected")) throw settled[0].reason;
