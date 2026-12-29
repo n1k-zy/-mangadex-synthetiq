@@ -1,16 +1,16 @@
 {
-  "id": "manga-fr",
-  "familyID": "manga-fr",
-  "name": "Manga FR",
-  "version": "1.8.0",
-  "language": "fr",
-  "contentType": "pageImages",
-  "contentRating": "suggestive",
-  "releaseTrack": "beta",
-  "status": "active",
-  "legacyIDs": [],
-  "contractVersion": 1,
-  "minimumAppVersion": "2.5.55",
+  "allowedHosts": [
+    "sushiscan.net",
+    "*.sushiscan.net"
+  ],
+  "attribution": {
+    "author": "Synthetiq-HQ",
+    "authorizationURL": null,
+    "licenseName": null,
+    "licenseURL": null,
+    "website": "https://sushiscan.net"
+  },
+  "baseURL": "https://sushiscan.net",
   "capabilities": [
     "popular",
     "latest",
@@ -21,34 +21,32 @@
     "imageRequest",
     "discovery"
   ],
-  "baseURL": "https://api.mangadex.org",
-  "universalLink": "https://github.com/n1k-zy/-mangadex-synthetiq",
-  "allowedHosts": [
-    "api.mangadex.org",
-    "*.mangadex.network",
-    "kitsu.app",
-    "media.kitsu.app",
-    "graphql.anilist.co",
-    "s4.anilist.co",
-    "raw.githubusercontent.com"
-  ],
+  "contentRating": "suggestive",
+  "contentType": "pageImages",
+  "contractVersion": 1,
   "entry": {
-    "path": "modules/manga-fr/index.js",
-    "sha256": "b83df9251112f4908523b6926f8cabd5a1fde1533db457b40fe1a0a49af231e8"
+    "path": "modules/sushiscan/index.js",
+    "sha256": "1f3d1c728798f712df58c66a58d58b4acf1dfd2adeaa098feb1f778d0254f546"
   },
+  "familyID": "sushiscan",
   "icon": {
-    "path": "modules/manga-fr/icon.png",
-    "sha256": "7d670147941fceabf0a7400971e98f8d468ca0703d000117763544a603d9ec8d"
+    "path": "modules/sushiscan/icon.png",
+    "sha256": "a6553665c18edd78d31b805a16eff1efdac0eff0fa51af77d18893aa4c826e3a"
   },
+  "id": "sushiscan",
+  "language": "fr",
+  "legacyIDs": [],
   "limits": {
-    "timeoutMilliseconds": 30000,
-    "maxConcurrentRequests": 4,
-    "maxResponseBytes": 8388608,
-    "maxScriptBytes": 524288,
-    "cacheTTLSeconds": 600
+    "cacheTTLSeconds": 900,
+    "maxConcurrentRequests": 2,
+    "maxResponseBytes": 16777216,
+    "maxScriptBytes": 262144,
+    "timeoutMilliseconds": 30000
   },
-  "attribution": {
-    "author": "MangaDex et ses équipes de traduction",
-    "website": "https://mangadex.org"
-  }
+  "minimumAppVersion": "1.0.0",
+  "name": "SushiScan",
+  "releaseTrack": "beta",
+  "status": "active",
+  "universalLink": "https://synthetiq.uk/manga/modules/sushiscan",
+  "version": "0.1.0"
 }
