@@ -1,20 +1,14 @@
-// Webtoons coréens et mangas japonais traduits en français (API publique de MangaDex). Seuls sont listés
-// les titres tout public qui ont un chapitre 1 lisible et une couverture.
-// Source commune de Webtoons FR et Manga FR : tools/build.mjs en fait deux fichiers.
-// La liste des titres est préparée d'avance (catalogue/, refaite par GitHub Actions) ; sans elle, elle est
-// demandée en direct. Les chapitres sont toujours lus en direct.
+// Webtoons FR : webtoons coréens traduits en français (API publique de MangaDex). Seuls sont listés
+// les titres tout public qui ont un chapitre 1 lisible et une couverture. Tout est lu en direct :
+// un nouveau webtoon ou chapitre apparaît sans mise à jour du module.
 (() => {
   "use strict";
 
-  const MODULE = "webtoon-fr";
-  const ORIGIN = "ko"; // « ko » : webtoons, « ja » : mangas
-  const REPOSITORY = "n1k-zy/-mangadex-synthetiq";
-  const CATALOGUE = `https://raw.githubusercontent.com/${REPOSITORY}/HEAD/catalogue/${MODULE}.json`;
   const API = "https://api.mangadex.org";
   // MangaDex refuse les programmes qui se font passer pour un navigateur.
-  const USER_AGENT = `SynthetiqBooks-${MODULE}/1.2 (+https://github.com/${REPOSITORY})`;
+  const USER_AGENT = "SynthetiqBooks-WebtoonsFR/1.0 (+https://github.com/n1k-zy/-mangadex-synthetiq)";
   const READABLE = {
-    "translatedLanguage[]": ["fr"], "contentRating[]": ["safe"], "originalLanguage[]": [ORIGIN],
+    "translatedLanguage[]": ["fr"], "contentRating[]": ["safe"], "originalLanguage[]": ["ko"],
     includeExternalUrl: 0, includeUnavailable: 0, includeEmptyPages: 0, includeFuturePublishAt: 0,
   };
   const BATCH = 100;
@@ -97,7 +91,7 @@
   // ---- Couvertures : les images de MangaDex refusent l'app, on utilise Kitsu et AniList ----
 
   const linkID = (manga, key) => {
-    const id = (manga.attributes.links || {})[key];
+    const id = ((manga.attributes || {}).links || {})[key];
     return /^\d+$/.test(id) ? id : "";
   };
   const chunks = (list, size) => range(Math.ceil(list.length / size)).map((i) => list.slice(i * size, (i + 1) * size));
@@ -119,16 +113,16 @@
 
   // Les deux sources sont interrogées en même temps, pour ne pas attendre l'une après l'autre.
   async function addCovers(mangas) {
-    const missing = mangas.filter(({ id, cover }) => !cover && !covers.has(id));
+    const missing = mangas.filter((manga) => !covers.has(manga.id));
     if (!missing.length) return;
     const sources = [
       { key: "kt", size: 20, load: kitsuCovers, host: "https://media.kitsu.app/" },
       { key: "al", size: 50, load: anilistCovers, host: "https://s4.anilist.co/" },
     ];
     const results = await Promise.allSettled(sources.map(async ({ key, size, load, host }) => {
-      const ids = [...new Set(missing.map((manga) => manga[key]).filter(Boolean))];
+      const ids = [...new Set(missing.map((manga) => linkID(manga, key)).filter(Boolean))];
       const found = new Map((await Promise.all(chunks(ids, size).map(load))).flat());
-      return missing.map((manga) => found.get(manga[key]) || "").map((url) => (url.startsWith(host) && !url.includes("/default.") ? url : ""));
+      return missing.map((manga) => found.get(linkID(manga, key)) || "").map((url) => (url.startsWith(host) && !url.includes("/default.") ? url : ""));
     }));
     if (results.every((result) => result.status === "rejected")) throw new Error("Les couvertures sont momentanément indisponibles. Réessaie dans une minute.");
     const complete = results.every((result) => result.status === "fulfilled");
@@ -151,44 +145,32 @@
     return text((names[0] || [])[1]) || "Sans titre";
   }
 
-  // Un titre, réduit à ce qui sert aux listes et à la recherche.
-  const entryOf = (manga) => ({
-    id: manga.id, title: titleOf(manga), names: plain([...new Set(namesOf(manga).map(([, name]) => text(name)))].join(" ")),
-    genres: (manga.attributes.tags || []).map((tag) => tag.attributes.name.en), kt: linkID(manga, "kt"), al: linkID(manga, "al"),
-  });
-  const itemOf = ({ id, title, cover }) => ({ id, title, href: `https://mangadex.org/title/${id}`, image: cover || covers.get(id) || "" });
+  const itemOf = (manga) => ({ id: manga.id, title: titleOf(manga), href: `https://mangadex.org/title/${manga.id}`, image: covers.get(manga.id) });
   const uniqueMangas = (chapters) => [...new Map(chapters.flatMap((chapter) => related(chapter, "manga")).map((manga) => [manga.id, manga])).values()];
 
-  // Nombre de lecteurs qui suivent chaque titre sur MangaDex. Sans réponse, on garde l'ordre d'arrivée.
+  // Nombre de lecteurs qui suivent chaque webtoon sur MangaDex. Sans réponse, on garde l'ordre d'arrivée.
   async function popularity(mangas) {
     const pages = await Promise.allSettled(chunks(mangas, BATCH).map((group) => mangadex("/statistics/manga", { "manga[]": group.map((manga) => manga.id) })));
     return new Map(pages.flatMap((page) => Object.entries((page.value || {}).statistics || {})).map(([id, { follows }]) => [id, Number(follows) || 0]));
   }
 
-  // L'index : tous les titres dont le chapitre 1 est lisible en français, du plus connu au moins connu.
+  // L'index : tous les webtoons dont le chapitre 1 est lisible en français, par date (recent) et par notoriété (known).
   async function download() {
     const page = (number) => mangadex("/chapter", {
       ...READABLE, "chapter[]": ["1"], limit: BATCH, offset: number * BATCH, "order[readableAt]": "desc", "includes[]": ["manga"],
     });
-    // shortcut: 5 pages d'avance suffisent aux webtoons (410 titres fin 2026) ; les mangas en demandent plus.
+    // shortcut: 5 pages d'avance pour les 410 chapitres 1 de décembre 2026, la suite est demandée si besoin.
     const pages = await Promise.all(range(5).map(page));
     const count = Math.min(Math.ceil(pages[0].total / BATCH), 100);
     if (count > 5) pages.push(...await Promise.all(range(count - 5).map((i) => page(i + 5))));
-    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data)).map(entryOf).filter(({ kt, al }) => kt || al);
-    const follows = await popularity(mangas);
-    // « rank » garde l'ordre d'arrivée, du plus récent au plus ancien.
-    return mangas.map((manga, rank) => ({ ...manga, rank })).sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0));
-  }
-
-  async function prepared() {
-    const { titles } = await getJSON(CATALOGUE);
-    if (!Array.isArray(titles) || !titles.length) throw new Error("Le catalogue est vide.");
-    return titles;
+    const recent = uniqueMangas(pages.flatMap((entry) => entry.data)).filter((manga) => linkID(manga, "kt") || linkID(manga, "al"));
+    const follows = await popularity(recent);
+    return { recent, known: [...recent].sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0)) };
   }
 
   function library() {
     if (!index || Date.now() - indexDate > TTL) {
-      const request = prepared().catch(download);
+      const request = download();
       index = request;
       indexDate = Date.now();
       request.catch(() => { if (index === request) index = null; });
@@ -197,20 +179,20 @@
   }
 
   async function latest() {
-    const [mangas, payload] = await Promise.all([
+    const [{ recent }, payload] = await Promise.all([
       library(), mangadex("/chapter", { ...READABLE, limit: LATEST_SIZE, "order[readableAt]": "desc", "includes[]": ["manga"] }),
     ]);
-    const known = new Map(mangas.map((manga) => [manga.id, manga]));
-    return uniqueMangas(payload.data).map(({ id }) => known.get(id)).filter(Boolean);
+    const readable = new Set(recent.map((manga) => manga.id));
+    return uniqueMangas(payload.data).filter((manga) => readable.has(manga.id));
   }
 
   async function feed(name) {
     if (name === "latest") return latest();
-    if (name === "new") return [...await library()].sort((a, b) => a.rank - b.rank);
-    if (name === "popular") return library();
+    if (name === "new") return (await library()).recent;
+    if (name === "popular") return (await library()).known;
     const [, , genres] = SHELVES.find(([id]) => id === name) || [];
     if (!genres) throw new Error(`Rayon inconnu : ${name}`);
-    return (await library()).filter((manga) => manga.genres.some((genre) => genres.includes(genre)));
+    return (await library()).known.filter((manga) => manga.attributes.tags.some((tag) => genres.includes(tag.attributes.name.en)));
   }
 
   async function cut(mangas, page) {
@@ -234,7 +216,10 @@
     if (!value) return discoveryFeed("popular", page);
     if (value.startsWith("__feed:")) return discoveryFeed(value.slice(7), page);
     const words = plain(value).split(/\s+/);
-    return cut((await library()).filter(({ names }) => words.every((word) => names.includes(word))), page);
+    return cut((await library()).known.filter((manga) => {
+      const names = namesOf(manga).map(([, name]) => plain(name)).join(" ");
+      return words.every((word) => names.includes(word));
+    }), page);
   }
 
   async function discoveryHome() {
@@ -263,9 +248,8 @@
     const { data: manga } = await mangadex(`/manga/${checkUUID(id)}`, { "includes[]": ["author", "artist"] });
     const { description = {}, status, tags = [], contentRating } = manga.attributes;
     if (contentRating !== "safe") throw new Error("Ce titre n'est pas classé tout public.");
-    const entry = entryOf(manga);
-    await addCovers([entry]);
-    const item = itemOf(entry);
+    await addCovers([manga]);
+    const item = itemOf(manga);
     return {
       ...item,
       cover: item.image,
@@ -319,19 +303,7 @@
     return chapter.dataSaver.map((file) => ({ url: `${baseUrl}/data-saver/${chapter.hash}/${file}`, headers: { "User-Agent": USER_AGENT } }));
   }
 
-  // Réservé à tools/catalogue.mjs : l'app ignore ce qui n'est pas annoncé dans le manifeste.
-  async function buildCatalogue() {
-    const mangas = await download();
-    for (let pass = 0; pass < 2; pass += 1) {
-      for (const group of chunks(mangas.filter(({ id }) => !covers.has(id)), BATCH)) {
-        await addCovers(group).catch(() => {});
-        await sleep(5000); // AniList accepte 30 requêtes par minute
-      }
-    }
-    return mangas.filter(({ id }) => covers.get(id)).map(({ kt, al, ...manga }) => ({ ...manga, cover: covers.get(manga.id) }));
-  }
-
-  const handlers = { searchResults, extractDetails, extractChapters, extractImages, discoveryHome, discoveryFeed, buildCatalogue };
+  const handlers = { searchResults, extractDetails, extractChapters, extractImages, discoveryHome, discoveryFeed };
   globalThis.SynthetiqModule = handlers;
   Object.assign(globalThis, handlers);
 })();
