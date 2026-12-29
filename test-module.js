@@ -13,7 +13,12 @@ const fixtures = {
     id: 'safe-id', attributes: { title: { en: 'Safe Title' }, description: { en: 'A test synopsis' }, contentRating: 'safe', status: 'ongoing', links: { al: '42' }, tags: [{ attributes: { name: { en: 'Adventure' } } }] },
     relationships: [{ type: 'author', attributes: { name: 'A. Author' } }, { type: 'cover_art', attributes: { fileName: 'cover.jpg' } }]
   } },
-  '/manga/safe-id/feed?': { data: [{ id: 'chapter-id', attributes: { chapter: '1', translatedLanguage: 'en' }, relationships: [{ type: 'scanlation_group', id: 'group-id', attributes: { name: 'Test Group' } }] }], total: 1 },
+  '/manga/safe-id/feed?': { data: [
+    { id: 'external-id', attributes: { chapter: '1', translatedLanguage: 'en', externalUrl: 'https://publisher.example/1', pages: 0 }, relationships: [] },
+    { id: 'removed-id', attributes: { chapter: '1', translatedLanguage: 'en', externalUrl: null, isUnavailable: true, pages: 12 }, relationships: [] },
+    { id: 'empty-id', attributes: { chapter: '1', translatedLanguage: 'en', externalUrl: null, pages: 0 }, relationships: [] },
+    { id: 'chapter-id', attributes: { chapter: '1', translatedLanguage: 'en', externalUrl: null, isUnavailable: false, pages: 2 }, relationships: [{ type: 'scanlation_group', id: 'group-id', attributes: { name: 'Test Group' } }] }
+  ], total: 4 },
   '/at-home/server/chapter-id?': { baseUrl: 'https://uploads.mangadex.network', chapter: { hash: 'abc123', data: ['001.jpg', '002.jpg'] } }
 };
 const ANILIST_COVER = 'https://s4.anilist.co/file/anilistcdn/media/manga/cover/medium/bx42.jpg';
@@ -52,7 +57,10 @@ vm.runInNewContext(source, context);
   assert.equal(details.author, 'A. Author');
   assert.equal(details.cover, ANILIST_COVER);
   const chapters = await context.SynthetiqModule.extractChapters('safe-id');
-  assert.equal(chapters.length, 1);
+  assert.deepEqual(Array.from(chapters, (chapter) => chapter.id), ['chapter-id'], 'only chapters with pages on MangaDex are listed');
+  const feed = new URL(calls.find((url) => url.includes('/feed'))).searchParams;
+  assert.equal(feed.get('includeExternalUrl'), '0');
+  assert.equal(feed.get('includeUnavailable'), '0');
   assert.match(chapters[0].title, /Test Group/);
   const images = await context.SynthetiqModule.extractImages('chapter-id');
   assert.equal(images.length, 2);

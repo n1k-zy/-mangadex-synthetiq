@@ -2,7 +2,7 @@
   "id": "mangadex-safe-v1",
   "familyID": "mangadex-safe",
   "name": "MangaDex (Safe)",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "language": "en",
   "contentType": "pageImages",
   "contentRating": "safe",
@@ -22,7 +22,7 @@
   "universalLink": "https://mangadex.org",
   "entry": {
     "path": "modules/mangadex/index.js",
-    "sha256": "dec5ead913d8f632c33c2aa0b6641dc08d8e30e656d30f780396a0899edb0669"
+    "sha256": "5cf66fabb50e9e5e60d4c8ef6755050bcd2a9637c2acc1101b2c6c5109c7ab13"
   },
   "icon": {
     "path": "modules/mangadex/icon.png",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T16:07:06Z",
+  "generatedAt": "2026-12-29T16:10:52Z",
   "repository": {
     "id": "community-mangadex-books",
     "name": "Community MangaDex Sources",
@@ -13,7 +13,7 @@
       "id": "mangadex-safe-v1",
       "familyID": "mangadex-safe",
       "name": "MangaDex (Safe)",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "language": "en",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,7 +21,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/mangadex/manifest.json",
-        "sha256": "4495bfcbc68258307393b925152f6771d9aa39e82c4b5810b059763dc6c427ad"
+        "sha256": "26670f3ff87699657f1454a75c7edfaf875646852a1aabea23b499a3799a3490"
       },
       "icon": {
         "path": "modules/mangadex/icon.png",

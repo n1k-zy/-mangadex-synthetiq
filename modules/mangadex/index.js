@@ -187,6 +187,8 @@
         limit: CHAPTER_PAGE_SIZE,
         offset,
         "translatedLanguage[]": LANGUAGES,
+        includeExternalUrl: 0,
+        includeUnavailable: 0,
         "order[volume]": "asc",
         "order[chapter]": "asc",
         "includes[]": ["scanlation_group"]
@@ -195,6 +197,8 @@
       total = Number.isFinite(Number(payload && payload.total)) ? Number(payload.total) : offset + data.length;
       for (const chapter of data) {
         const attrs = chapter.attributes || {};
+        // Publisher links and removed chapters have no pages on MangaDex, so the reader cannot open them.
+        if (attrs.externalUrl || attrs.isUnavailable || !(attrs.pages > 0)) continue;
         const relationships = Array.isArray(chapter.relationships) ? chapter.relationships : [];
         const groups = relationships.filter((r) => r.type === "scanlation_group");
         if (groups.some((group) => REMOVED_GROUP_IDS.includes(group.id))) continue;

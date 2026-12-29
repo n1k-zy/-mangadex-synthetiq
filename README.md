@@ -8,7 +8,7 @@ It searches MangaDex's public API and exposes **safe-rated English manga only** 
 - Search, popular and recently updated discovery feeds
 - Manga metadata, author/artist and tags
 - Cover thumbnails from AniList (via the AniList ID MangaDex provides), falling back to MangaDex
-- English chapter listings with scanlation-group names in chapter labels
+- English chapter listings with scanlation-group names in chapter labels; chapters that MangaDex only links to on the publisher's site, or has removed, are not listed because they have no pages to read
 - Ordered chapter page-image URLs from MangaDex@Home
 - Stable MangaDex UUIDs for manga and chapter IDs
 
