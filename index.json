@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T17:35:08Z",
+  "generatedAt": "2026-12-29T17:35:27Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
-    "owner": "nayib-crypto-edilov",
-    "homepage": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq",
-    "universalLink": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq"
+    "owner": "n1k-zy",
+    "homepage": "https://github.com/n1k-zy/-mangadex-synthetiq",
+    "universalLink": "https://github.com/n1k-zy/-mangadex-synthetiq"
   },
   "modules": [
     {
       "id": "webtoon-fr",
       "familyID": "webtoon-fr",
       "name": "Webtoons FR",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,7 +21,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/webtoon-fr/manifest.json",
-        "sha256": "e7adf13ce3d3cbe04a16c8ffce0e9f5019301aca6d434f624c33f59c59c4fce3"
+        "sha256": "c700eb6e0a68586116b4cd7362cebe229b497e11b40c53c3dfb2b949deb5bdb6"
       },
       "icon": {
         "path": "modules/webtoon-fr/icon.png",
@@ -32,7 +32,7 @@
       "id": "light-novel-fr",
       "familyID": "light-novel-fr",
       "name": "Light Novels FR",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -40,7 +40,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/light-novel-fr/manifest.json",
-        "sha256": "90f4d0da7dff9dfa3ae6c99362fc209aa644b39e1009339badb14a58c4baea27"
+        "sha256": "8f54a69e5e26703a403a3adb7c2948f5083b79729ef01ea1eb5faa3c5d9baa65"
       },
       "icon": {
         "path": "modules/light-novel-fr/icon.png",
@@ -51,7 +51,7 @@
       "id": "web-novel-fr",
       "familyID": "web-novel-fr",
       "name": "Web Novels FR",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "language": "fr",
       "contentType": "text",
       "contentRating": "unknown",
@@ -59,7 +59,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/web-novel-fr/manifest.json",
-        "sha256": "d8c66237ecf518f76521e5fa0e21183a2ea2dce9ec78234e7b54ed7215892ca7"
+        "sha256": "20b3095265d4ed7616c532d25ac3a5840f8f9dd64809cee72a45e378a89e4f01"
       },
       "icon": {
         "path": "modules/web-novel-fr/icon.png",

@@ -6,7 +6,7 @@
 
   const API = "https://api.mangadex.org";
   // MangaDex refuse les programmes qui se font passer pour un navigateur.
-  const USER_AGENT = "SynthetiqBooks-WebtoonsFR/1.0 (+https://github.com/nayib-crypto-edilov/-mangadex-synthetiq)";
+  const USER_AGENT = "SynthetiqBooks-WebtoonsFR/1.0 (+https://github.com/n1k-zy/-mangadex-synthetiq)";
   const READABLE = {
     "translatedLanguage[]": ["fr"], "contentRating[]": ["safe"], "originalLanguage[]": ["ko"],
     includeExternalUrl: 0, includeUnavailable: 0, includeEmptyPages: 0, includeFuturePublishAt: 0,

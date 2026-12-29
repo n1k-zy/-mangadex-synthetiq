@@ -2,7 +2,7 @@
   "id": "webtoon-fr",
   "familyID": "webtoon-fr",
   "name": "Webtoons FR",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "language": "fr",
   "contentType": "pageImages",
   "contentRating": "safe",
@@ -22,7 +22,7 @@
     "discovery"
   ],
   "baseURL": "https://api.mangadex.org",
-  "universalLink": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq",
+  "universalLink": "https://github.com/n1k-zy/-mangadex-synthetiq",
   "allowedHosts": [
     "api.mangadex.org",
     "*.mangadex.network",
@@ -33,7 +33,7 @@
   ],
   "entry": {
     "path": "modules/webtoon-fr/index.js",
-    "sha256": "6e67d09fed4a62dc294a363212efa49ff3c84fdd70f0877b28bab69e47605ef7"
+    "sha256": "e7551830350b31b156b7e5abc95d9a717ff69846de9c5a6374cdecc3212d505a"
   },
   "icon": {
     "path": "modules/webtoon-fr/icon.png",
