@@ -17,9 +17,12 @@ const index = [
   manga(3, { links: null }),
   ...Array.from({ length: 200 }, (_, i) => manga(i + 5)),
 ];
+// Une histoire courte n'a pas de numéro de chapitre ; un bonus sans numéro ne suffit pas à lister une série.
+const oneshot = { ...release(manga(600, { tags: [{ attributes: { name: { en: "Oneshot" } } }] })), attributes: { chapter: null } };
+const bonus = { ...release(manga(601)), attributes: { chapter: null } };
 const unreadable = manga(999); // pas de chapitre 1 lisible : absent de l'index
 
-function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0 } = {}) {
+function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0, extras = false } = {}) {
   const calls = [];
   let limited = rate;
   let cut = offline;
@@ -61,7 +64,8 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
         for (const key of ["includeExternalUrl", "includeUnavailable", "includeEmptyPages"]) assert.equal(q.get(key), "0", key);
         const offset = Number(q.get("offset"));
         const list = q.has("chapter[]") ? index : [unreadable, index[1], index[1], index[0]];
-        return json({ data: list.slice(offset, offset + Number(q.get("limit"))).map(release), total: list.length });
+        const chapters = list.map(release).concat(q.getAll("chapter[]").includes("none") && extras ? [oneshot, bonus] : []);
+        return json({ data: chapters.slice(offset, offset + Number(q.get("limit"))), total: chapters.length });
       }
       if (url.pathname === "/statistics/manga") {
         const wanted = q.getAll("manga[]");
@@ -229,4 +233,10 @@ test("la fiche réutilise la couverture du catalogue", async () => {
   const before = calls.length;
   assert.equal((await call("extractDetails", uuid(1))).cover, "https://media.kitsu.app/1.jpg");
   assert.equal(calls.length, before + 1);
+});
+
+test("les histoires courtes sont listées, pas les séries réduites à un bonus", async () => {
+  const { call } = load({ name: "manga-fr", origin: "ja", extras: true });
+  assert.deepEqual(titles(await call("discoveryFeed", "courtes")), ["Titre 600"]);
+  assert.deepEqual(titles(await call("searchResults", "titre 601")), []);
 });

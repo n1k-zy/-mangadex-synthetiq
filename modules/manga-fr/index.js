@@ -1,5 +1,5 @@
 // Webtoons coréens et mangas japonais traduits en français (API publique de MangaDex). Seuls sont listés
-// les titres tout public qui ont un chapitre 1 lisible et une couverture.
+// les titres tout public qui sont lisibles depuis le début et ont une couverture.
 // Source commune de Webtoons FR et Manga FR : tools/build.mjs en fait deux fichiers.
 // La liste des titres est préparée d'avance (catalogue/, refaite par GitHub Actions) ; sans elle, elle est
 // demandée en direct. Les chapitres sont toujours lus en direct.
@@ -17,6 +17,8 @@
     "translatedLanguage[]": ["fr"], "contentRating[]": ["safe"], "originalLanguage[]": [ORIGIN],
     includeExternalUrl: 0, includeUnavailable: 0, includeEmptyPages: 0, includeFuturePublishAt: 0,
   };
+  // Un titre est lisible depuis le début s'il a l'un de ces chapitres ; « none » : les histoires courtes, sans numéro.
+  const FIRST_CHAPTERS = ["0", "0.1", "1", "1.0", "1.1", "01", "001", "none"];
   const BATCH = 100;
   const PAGE_SIZE = 24;
   const HOME_SIZE = 15;
@@ -44,7 +46,7 @@
     ["fantasy", "Fantastique et magie", ["Fantasy", "Magic"]], ["ecole", "Vie scolaire", ["School Life"]], ["comedie", "Comédie", ["Comedy"]],
     ["sport", "Sport", ["Sports"]], ["mystere", "Mystère et thriller", ["Mystery", "Thriller", "Psychological", "Crime"]],
     ["horreur", "Horreur et surnaturel", ["Horror", "Supernatural"]], ["sf", "Science-fiction et mecha", ["Sci-Fi", "Mecha"]],
-    ["quotidien", "Tranche de vie", ["Slice of Life"]],
+    ["quotidien", "Tranche de vie", ["Slice of Life"]], ["courtes", "Histoires courtes", ["Oneshot"]],
   ] : [
     ["romance", "Romance", ["Romance"]], ["action", "Action", ["Action", "Martial Arts"]], ["fantasy", "Fantastique", ["Fantasy", "Magic", "Isekai"]],
     ["ecole", "Vie scolaire", ["School Life"]], ["comedie", "Comédie", ["Comedy", "Slice of Life"]], ["drame", "Drame", ["Drama", "Tragedy"]],
@@ -175,22 +177,25 @@
   const itemOf = ({ id, title, cover }) => ({ id, title, href: `https://mangadex.org/title/${id}`, image: cover || covers.get(id) || "" });
   const uniqueMangas = (chapters) => [...new Map(chapters.flatMap((chapter) => related(chapter, "manga")).map((manga) => [manga.id, manga])).values()];
 
+  const startsHere = (chapter) => chapter.attributes.chapter !== null
+    || related(chapter, "manga").some((manga) => manga.attributes.tags.some((tag) => tag.attributes.name.en === "Oneshot"));
+
   // Nombre de lecteurs qui suivent chaque titre sur MangaDex. Sans réponse, on garde l'ordre d'arrivée.
   async function popularity(mangas) {
     const pages = await Promise.allSettled(chunks(mangas, BATCH).map((group) => mangadex("/statistics/manga", { "manga[]": group.map((manga) => manga.id) })));
     return new Map(pages.flatMap((page) => Object.entries((page.value || {}).statistics || {})).map(([id, { follows }]) => [id, Number(follows) || 0]));
   }
 
-  // L'index : tous les titres dont le chapitre 1 est lisible en français, du plus connu au moins connu.
+  // L'index : tous les titres lisibles en français depuis le début, du plus connu au moins connu.
   async function download() {
     const page = (number) => mangadex("/chapter", {
-      ...READABLE, "chapter[]": ["1"], limit: BATCH, offset: number * BATCH, "order[readableAt]": "desc", "includes[]": ["manga"],
+      ...READABLE, "chapter[]": FIRST_CHAPTERS, limit: BATCH, offset: number * BATCH, "order[readableAt]": "desc", "includes[]": ["manga"],
     });
     // shortcut: 5 pages d'avance suffisent aux webtoons (410 titres fin 2026) ; les mangas en demandent plus.
     const pages = await Promise.all(range(5).map(page));
     const count = Math.min(Math.ceil(pages[0].total / BATCH), 100);
     if (count > 5) pages.push(...await Promise.all(range(count - 5).map((i) => page(i + 5))));
-    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data)).map(entryOf).filter(({ kt, al }) => kt || al);
+    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data).filter(startsHere)).map(entryOf).filter(({ kt, al }) => kt || al);
     const follows = await popularity(mangas);
     // « rank » garde l'ordre d'arrivée, du plus récent au plus ancien.
     return mangas.map((manga, rank) => ({ ...manga, rank })).sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0));
