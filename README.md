@@ -1,11 +1,12 @@
 # Bibliothèque FR pour Synthetiq Books
 
-Deux modules, tout en français :
+Trois modules, tout en français :
 
 | Module | Contenu | Source |
 |---|---|---|
-| BD & Mangas FR | mangas, manhwas, webtoons, manhuas, et la BD libre *Pepper & Carrot* | API publique de MangaDex ; peppercarrot.com |
-| Romans FR | romans du domaine public, texte intégral en EPUB | Projet Gutenberg |
+| Webtoons FR | webtoons coréens traduits en français | API publique de MangaDex |
+| Light Novels FR | isekai, vie scolaire, shōnen et réincarnation, écrits par des auteurs francophones | NovelFrance, « Créations originales » |
+| Web Novels FR | tous les autres genres : action, fantasy, romance, horreur, science-fiction… | NovelFrance, « Créations originales » |
 
 ## Installer
 
@@ -13,21 +14,25 @@ Dans Synthetiq Books, ajoute l'adresse de ce dépôt aux sources, puis installe 
 
 ## Ce qui est affiché
 
-- Uniquement des titres classés tout public, avec une couverture et un chapitre 1 lisible en français.
-- Les chapitres qui renvoient chez un éditeur, retirés ou sans page ne sont pas listés.
-- Tout est lu en direct : un nouveau chapitre apparaît dès sa mise en ligne, sans mise à jour du module.
+- Chaque titre a une couverture. Un webtoon n'est listé que si son chapitre 1 est lisible en français ; un roman, que s'il a au moins un chapitre.
+- Les titres pour adultes sont écartés, les chapitres payants ou réservés aussi.
+- NovelFrance ne sépare pas light novels et web novels dans les créations originales : le tri se fait ici, d'après le genre.
+- Les traductions de romans vendus dans le commerce ne sont pas reprises.
+- Tout est lu en direct : un nouveau titre ou chapitre apparaît sans mise à jour du module.
 
 ## Crédits et droits
 
 - MangaDex (https://mangadex.org) et les équipes de traduction, citées dans le titre de chaque chapitre.
-- Couvertures : Kitsu (https://kitsu.app) et AniList (https://anilist.co), usage non commercial.
-- *Pepper & Carrot* de David Revoy, licence CC BY 4.0 (https://www.peppercarrot.com).
-- Projet Gutenberg (https://www.gutenberg.org) : livres du domaine public aux États-Unis ; vérifie la situation dans ton pays.
+- NovelFrance (https://novelfrance.fr) et les auteurs, cités sur la fiche de chaque roman.
+- Couvertures des webtoons : Kitsu (https://kitsu.app) et AniList (https://anilist.co), usage non commercial.
 
 Les œuvres restent la propriété de leurs auteurs. Ce dépôt n'héberge aucune œuvre, ne contourne aucune protection et n'est affilié ni à ces sites ni à Synthetiq.
 
-## Tests
+## Modifier
+
+`src/novels.js` est la source commune des deux modules de romans. Après un changement, augmente la version dans le manifeste, puis :
 
 ```sh
-node --test modules/bd-fr/test.mjs modules/romans-fr/test.mjs
+node tools/build.mjs
+node --test
 ```

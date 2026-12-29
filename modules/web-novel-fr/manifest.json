@@ -1,0 +1,47 @@
+{
+  "id": "web-novel-fr",
+  "familyID": "web-novel-fr",
+  "name": "Web Novels FR",
+  "version": "1.0.0",
+  "language": "fr",
+  "contentType": "text",
+  "contentRating": "unknown",
+  "releaseTrack": "beta",
+  "status": "active",
+  "legacyIDs": [],
+  "contractVersion": 1,
+  "minimumAppVersion": "2.5.55",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "text",
+    "discovery"
+  ],
+  "baseURL": "https://novelfrance.fr",
+  "universalLink": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq",
+  "allowedHosts": [
+    "novelfrance.fr"
+  ],
+  "entry": {
+    "path": "modules/web-novel-fr/index.js",
+    "sha256": "3a77ed79024a687dda9abd9f8486d45f7bbb459e60908146d234158d57a928d9"
+  },
+  "icon": {
+    "path": "modules/web-novel-fr/icon.png",
+    "sha256": "6b64412b607a639fcc48d483c59473f4cd362cb953d687432bc6261856f52fea"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "cacheTTLSeconds": 600
+  },
+  "attribution": {
+    "author": "Les auteurs publiés sur NovelFrance",
+    "website": "https://novelfrance.fr"
+  }
+}
