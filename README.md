@@ -13,7 +13,7 @@ Dans Synthetiq Books, ajoute l'adresse de ce dépôt aux sources, puis installe 
 
 ## Ce qui est affiché
 
-- Uniquement des titres classés tout public, avec une couverture et lisibles en français depuis le début (chapitre 0 ou 1, ou histoire courte). Les chapitres qui renvoient chez un éditeur, retirés ou sans page ne sont pas listés.
+- Uniquement des titres classés tout public, avec une couverture et lisibles en français depuis le début (chapitre 0 ou 1, ou histoire courte). Manga FR ajoute quelques grands titres choisis à la main (`PICKED` dans `src/comics.js`), dont certains sont classés « suggestive » par MangaDex. Les chapitres qui renvoient chez un éditeur, retirés ou sans page ne sont pas listés.
 - Chaque liste va du plus connu au moins connu, d'après AniList. Manga FR s'ouvre sur les titres adaptés en anime, puis sur les séries terminées et lisibles en français à 95 % au moins.
 - Les chapitres sont lus en direct : un nouveau chapitre apparaît sans mise à jour du module.
 - La liste des titres est préparée d'avance dans `catalogue/`, refaite toutes les 6 heures par GitHub Actions. Sans elle, le module la demande en direct : ça marche, mais plus lentement.

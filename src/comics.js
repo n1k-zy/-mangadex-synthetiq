@@ -1,5 +1,5 @@
 // Webtoons coréens et mangas japonais traduits en français (API publique de MangaDex). Seuls sont listés
-// les titres tout public qui sont lisibles depuis le début et ont une couverture.
+// les titres tout public lisibles depuis le début, plus les grands titres de PICKED ; tous ont une couverture.
 // Source commune de Webtoons FR et Manga FR : tools/build.mjs en fait deux fichiers.
 // La liste des titres est préparée d'avance (catalogue/, refaite par GitHub Actions) ; sans elle, elle est
 // demandée en direct. Les chapitres sont toujours lus en direct.
@@ -19,9 +19,26 @@
   };
   // Un titre est lisible depuis le début s'il a l'un de ces chapitres ; « none » : les histoires courtes, sans numéro.
   const FIRST_CHAPTERS = ["0", "0.1", "1", "1.0", "1.1", "01", "001", "none"];
-  // JoJo parties 3, 4 et 5 : complètes en français, mais leur numérotation continue celle de la partie précédente.
-  const CONTINUED = ORIGIN === "ja"
-    ? ["0d545e62-d4cd-4e65-a65c-a5c46b794918", "5ed1f8fc-a119-4cbc-aeae-26ce2bd3f838", "2725e983-81c3-4a62-8e97-5027c5996c2b"] : [];
+  // Grands titres choisis à la main : très traduits en français, mais écartés par les règles générales.
+  const PICKED = ORIGIN === "ja" ? [
+    // Leur premier chapitre français ne porte pas le numéro 1.
+    "0d545e62-d4cd-4e65-a65c-a5c46b794918", // JoJo, partie 3
+    "5ed1f8fc-a119-4cbc-aeae-26ce2bd3f838", // JoJo, partie 4
+    "2725e983-81c3-4a62-8e97-5027c5996c2b", // JoJo, partie 5
+    "003e7fbf-f047-4783-a7df-1533a2a653d4", // Yowamushi Pedal
+    "d00bd104-d9b2-4ee9-a088-b5065d1c406a", // A Certain Scientific Railgun
+    // Classés « suggestive » par MangaDex, surtout pour leur violence.
+    "1044287a-73df-48d0-b0b2-5327f32dd651", // JoJo, partie 7 en couleurs
+    "7a9d76c3-42b9-4bcf-81d7-ad307d2ea971", // JoJo, partie 8 en couleurs
+    "f5e3baad-3cd4-427c-a2ec-ad7d776b370d", // BEASTARS
+    "85a99758-de39-471e-9f6d-800547f53d0a", // Tougen Anki
+    "b5b21ca1-bba5-4b9a-8cd1-6248f731650b", // Record of Ragnarok
+    "ea3122bb-0c28-4669-8686-d6df1274512f", // Baki the Grappler
+    "c727d921-4294-455b-9bcc-2f0c7d29cd9a", // Rokudenashi Blues
+    "e8d89021-c5e3-4f1c-aa21-fd275344b136", // Toaru Kagaku no Accelerator
+    "73d421a5-382c-41d5-8dfc-ef54db140a3b", // Code Geass: Oz the Reflection
+  ] : [];
+  const PICKED_RATINGS = ["safe", "suggestive"];
   const BATCH = 100;
   const PAGE_SIZE = 24;
   const HOME_SIZE = 15;
@@ -208,8 +225,9 @@
     const pages = await Promise.all(range(5).map(page));
     const count = Math.min(Math.ceil(pages[0].total / BATCH), 100);
     if (count > 5) pages.push(...await Promise.all(range(count - 5).map((i) => page(i + 5))));
-    const continued = CONTINUED.length ? (await mangadex("/manga", { "ids[]": CONTINUED, "contentRating[]": ["safe"] })).data : [];
-    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data).filter(startsHere)).concat(continued).map(entryOf).filter(({ kt, al }) => kt || al);
+    const picked = PICKED.length ? (await mangadex("/manga", { "ids[]": PICKED, "contentRating[]": PICKED_RATINGS, limit: BATCH })).data : [];
+    const found = uniqueMangas(pages.flatMap((entry) => entry.data).filter(startsHere)).filter(({ id }) => !PICKED.includes(id));
+    const mangas = found.concat(picked).map(entryOf).filter(({ kt, al }) => kt || al);
     const follows = await popularity(mangas);
     // « rank » garde l'ordre d'arrivée, du plus récent au plus ancien.
     return mangas.map((manga, rank) => ({ ...manga, rank })).sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0));
@@ -298,7 +316,7 @@
   async function extractDetails(id) {
     const { data: manga } = await mangadex(`/manga/${checkUUID(id)}`, { "includes[]": ["author", "artist"] });
     const { description = {}, status, tags = [], contentRating, publicationDemographic } = manga.attributes;
-    if (contentRating !== "safe") throw new Error("Ce titre n'est pas classé tout public.");
+    if (contentRating !== "safe" && !PICKED.includes(id)) throw new Error("Ce titre n'est pas classé tout public.");
     const entry = (await soon(index || prepared(), LATEST_WAIT).catch(() => [])).find((known) => known.id === id) || entryOf(manga);
     await addCovers([entry]);
     const item = itemOf(entry);
@@ -333,7 +351,7 @@
     const limit = 500;
     for (let offset = 0, total = 1; offset < Math.min(total, 10000); offset += limit) {
       const payload = await mangadex(`/manga/${id}/feed`, {
-        "translatedLanguage[]": ["fr"], "contentRating[]": ["safe"], includeExternalUrl: 0, includeUnavailable: 0, includeEmptyPages: 0,
+        "translatedLanguage[]": ["fr"], "contentRating[]": PICKED.includes(id) ? PICKED_RATINGS : ["safe"], includeExternalUrl: 0, includeUnavailable: 0, includeEmptyPages: 0,
         includeFuturePublishAt: 0, limit, offset, "order[volume]": "asc", "order[chapter]": "asc", "includes[]": ["scanlation_group"],
       });
       total = payload.total;

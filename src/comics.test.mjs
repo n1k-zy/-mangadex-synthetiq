@@ -5,6 +5,7 @@ import test from "node:test";
 import vm from "node:vm";
 
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+const BEASTARS = "f5e3baad-3cd4-427c-a2ec-ad7d776b370d";
 const manga = (n, extra = {}) => ({ id: uuid(n), type: "manga", attributes: {
   title: { "ko-ro": `Titre ${n}` }, altTitles: [], description: {}, contentRating: "safe", status: "ongoing",
   publicationDemographic: n % 2 ? "shounen" : null, links: { kt: String(n), al: String(n) }, tags: [{ attributes: { name: { en: "Romance" } } }], ...extra }, relationships: [] });
@@ -89,9 +90,11 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
       }
       if (url.pathname === "/manga") {
         assert.equal(origin, "ja");
-        assert.deepEqual(q.getAll("contentRating[]"), ["safe"]);
+        assert.deepEqual(q.getAll("contentRating[]"), ["safe", "suggestive"]);
         return json({ data: q.getAll("ids[]").map((id) => ({ ...manga(700), id })) });
       }
+      if (url.pathname.endsWith("/feed")) assert.deepEqual(q.getAll("contentRating[]"), url.pathname.includes(BEASTARS) ? ["safe", "suggestive"] : ["safe"]);
+      if ([BEASTARS, uuid(9)].some((id) => url.pathname === `/manga/${id}`)) return json({ data: { ...manga(9, { contentRating: "suggestive" }), id: url.pathname.slice(7) } });
       if (url.pathname.endsWith("/feed")) return json({ total: 5, data: [
         { id: "ext", attributes: { chapter: "1", pages: 0, externalUrl: "https://editeur.example" }, relationships: [] },
         { id: "a", attributes: { volume: "1", chapter: "1", title: "Début", pages: 9 }, relationships: [{ type: "scanlation_group", attributes: { name: "Équipe" } }] },
@@ -282,7 +285,10 @@ test("une réponse jetée par l'app est signalée clairement", async () => {
   await assert.rejects(load({ dropped: "http" }).call("discoveryFeed", "popular"), /trop volumineuse/);
 });
 
-test("les séries dont la numérotation continue la précédente sont ajoutées", async () => {
+test("les grands titres choisis à la main sont ajoutés et lisibles, les autres titres non classés tout public restent refusés", async () => {
   const { call } = load({ name: "manga-fr", origin: "ja" });
-  assert.equal((await call("searchResults", "titre 700")).items.length, 3);
+  assert.equal((await call("searchResults", "titre 700")).items.length, 14);
+  assert.equal((await call("extractDetails", BEASTARS)).id, BEASTARS);
+  assert.ok((await call("extractChapters", BEASTARS)).length);
+  await assert.rejects(call("extractDetails", uuid(9)), /tout public/);
 });
