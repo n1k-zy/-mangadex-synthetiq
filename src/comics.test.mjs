@@ -7,7 +7,7 @@ import vm from "node:vm";
 const uuid = (n) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const manga = (n, extra = {}) => ({ id: uuid(n), type: "manga", attributes: {
   title: { "ko-ro": `Titre ${n}` }, altTitles: [], description: {}, contentRating: "safe", status: "ongoing",
-  links: { kt: String(n), al: String(n) }, tags: [{ attributes: { name: { en: "Romance" } } }], ...extra }, relationships: [] });
+  publicationDemographic: n % 2 ? "shounen" : null, links: { kt: String(n), al: String(n) }, tags: [{ attributes: { name: { en: "Romance" } } }], ...extra }, relationships: [] });
 const release = (m) => ({ id: `c${m.id}`, type: "chapter", attributes: {}, relationships: [m] });
 
 // 1 : titre français ; 2 : anglais, couverture AniList seule ; 3 : aucune couverture ; 5+ : remplissage
@@ -19,9 +19,10 @@ const index = [
 ];
 const unreadable = manga(999); // pas de chapitre 1 lisible : absent de l'index
 
-function load({ kitsu = 200, anilist = 200, rate = 0, broken = "" } = {}) {
+function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0 } = {}) {
   const calls = [];
   let limited = rate;
+  let cut = offline;
   const json = (value, status = 200) => ({ status, json: async () => value });
   const context = vm.createContext({
     setTimeout: (fn) => setImmediate(fn),
@@ -32,6 +33,12 @@ function load({ kitsu = 200, anilist = 200, rate = 0, broken = "" } = {}) {
       const url = new URL(raw);
       const q = url.searchParams;
       if (broken && raw.includes(broken)) return json({}, 400);
+      if (silent && raw.includes(silent)) return new Promise(() => {});
+      if (cut > 0 && url.host === "api.mangadex.org") { cut -= 1; throw new Error("connexion perdue"); }
+      if (url.host === "raw.githubusercontent.com") {
+        assert.equal(url.pathname, `/n1k-zy/-mangadex-synthetiq/HEAD/catalogue/${name}.json`);
+        return catalogue ? json({ titles: catalogue }) : json({}, 404);
+      }
       if (url.host === "kitsu.app") {
         assert.match(headers.Accept, /vnd\.api\+json/);
         const wanted = q.get("filter[id]").split(",");
@@ -45,11 +52,12 @@ function load({ kitsu = 200, anilist = 200, rate = 0, broken = "" } = {}) {
       }
       assert.equal(url.host, "api.mangadex.org");
       if (limited > 0) { limited -= 1; return json({}, 429); }
+      if (url.pathname.startsWith("/at-home/server/")) assert.equal(q.get("forcePort443"), "true");
       if (url.pathname.startsWith("/at-home/server/")) return json({ baseUrl: "https://x.mangadex.network", chapter: { hash: "h", data: ["1.png"], dataSaver: ["1.jpg", "2.jpg"] } });
       if (url.pathname === "/chapter") {
         assert.deepEqual(q.getAll("translatedLanguage[]"), ["fr"]);
         assert.deepEqual(q.getAll("contentRating[]"), ["safe"]);
-        assert.deepEqual(q.getAll("originalLanguage[]"), ["ko"]);
+        assert.deepEqual(q.getAll("originalLanguage[]"), [origin]);
         for (const key of ["includeExternalUrl", "includeUnavailable", "includeEmptyPages"]) assert.equal(q.get(key), "0", key);
         const offset = Number(q.get("offset"));
         const list = q.has("chapter[]") ? index : [unreadable, index[1], index[1], index[0]];
@@ -72,7 +80,7 @@ function load({ kitsu = 200, anilist = 200, rate = 0, broken = "" } = {}) {
       return json({ data: index[0] }, url.pathname === `/manga/${uuid(1)}` ? 200 : 404);
     },
   });
-  vm.runInContext(readFileSync(new URL("index.js", import.meta.url), "utf8"), context);
+  vm.runInContext(readFileSync(new URL(`../modules/${name}/index.js`, import.meta.url), "utf8"), context);
   const call = async (name, ...args) => JSON.parse(JSON.stringify(await context.SynthetiqModule[name](...args)));
   return { call, calls };
 }
@@ -160,7 +168,7 @@ test("flux, page et identifiant invalides sont refusés", async () => {
 
 test("fiche en français", async () => {
   const d = await load().call("extractDetails", uuid(1));
-  assert.deepEqual([d.title, d.description, d.status, d.genres], ["Un été", "Résumé de l'œuvre.", "En cours", ["Romance"]]);
+  assert.deepEqual([d.title, d.description, d.status, d.genres], ["Un été", "Résumé de l'œuvre.", "En cours", ["Shōnen", "Romance"]]);
   assert.match(d.cover, /^https:/);
 });
 
@@ -174,4 +182,51 @@ test("pages allégées, dans l'ordre, avec l'identité honnête", async () => {
   const pages = await load({ rate: 1 }).call("extractImages", uuid(9));
   assert.deepEqual(pages.map((p) => p.url), ["https://x.mangadex.network/data-saver/h/1.jpg", "https://x.mangadex.network/data-saver/h/2.jpg"]);
   assert.match(pages[0].headers["User-Agent"], /^SynthetiqBooks-/);
+});
+
+const catalogue = [
+  { id: uuid(2), title: "Two", names: "two", genres: ["Action"], rank: 1, cover: "https://media.kitsu.app/2.jpg" },
+  { id: uuid(1), title: "Un été", names: "un ete one", genres: ["Romance"], rank: 0, cover: "https://media.kitsu.app/1.jpg" },
+];
+
+test("avec le catalogue préparé, l'accueil tient en deux requêtes", async () => {
+  const { call, calls } = load({ catalogue });
+  const { sections } = await call("discoveryHome");
+  assert.deepEqual(sections.map((s) => [s.id, s.items[0].title]), [["popular", "Two"], ["romance", "Un été"], ["action", "Two"], ["latest", "Two"], ["new", "Un été"]]);
+  assert.equal(calls.length, 2);
+  assert.deepEqual(titles(await call("searchResults", "Été", 1)), ["Un été"]);
+  assert.equal(calls.length, 2);
+});
+
+test("Manga FR ne demande que des mangas japonais", async () => {
+  const { call } = load({ name: "manga-fr", origin: "ja" });
+  assert.deepEqual(titles(await call("discoveryFeed", "popular")).slice(0, 2), ["Two", "Un été"]);
+  const { sections } = await call("discoveryHome");
+  assert.deepEqual(sections.map((s) => s.title), ["Les plus connus", "Shōnen", "Romance", "Action et aventure", "Derniers chapitres", "Nouveautés"]);
+  assert.equal(sections[1].items[0].title, "Un été");
+});
+
+test("le catalogue produit est complet et relisible par le module", async () => {
+  const built = await load().call("buildCatalogue");
+  assert.equal(built.length, 202);
+  assert.deepEqual(Object.keys(built[0]).sort(), ["cover", "genres", "id", "names", "rank", "title"]);
+  const { call } = load({ catalogue: built });
+  assert.deepEqual(titles(await call("discoveryFeed", "popular")).slice(0, 3), ["Two", "Un été", "Titre 204"]);
+});
+
+test("une connexion coupée un instant est réessayée", async () => {
+  assert.equal((await load({ offline: 2 }).call("extractImages", uuid(9))).length, 2);
+});
+
+test("un MangaDex muet ne bloque pas l'accueil préparé", async () => {
+  const { sections } = await load({ catalogue, silent: "api.mangadex.org" }).call("discoveryHome");
+  assert.deepEqual(sections.map((s) => s.id), ["popular", "romance", "action", "new"]);
+});
+
+test("la fiche réutilise la couverture du catalogue", async () => {
+  const { call, calls } = load({ catalogue });
+  await call("discoveryHome");
+  const before = calls.length;
+  assert.equal((await call("extractDetails", uuid(1))).cover, "https://media.kitsu.app/1.jpg");
+  assert.equal(calls.length, before + 1);
 });

@@ -1,5 +1,5 @@
 # Icône d'un module : la silhouette de référence, seul le texte change (police Anton et Pillow requises).
-# Lancer : python3 tools/icon.py light-novel-fr "LIGHT FR"
+# Lancer : python3 tools/icon.py manga-fr "MANGA FR"
 import subprocess
 import sys
 from pathlib import Path
