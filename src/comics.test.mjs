@@ -299,7 +299,7 @@ test("une réponse jetée par l'app est signalée clairement", async () => {
 test("les grands titres choisis à la main sont ajoutés et lisibles, les autres titres non classés tout public restent refusés", async () => {
   const { call } = load({ name: "manga-fr", origin: "ja" });
   assert.equal((await call("searchResults", "titre 700")).items.length, 24);
-  assert.equal((await call("searchResults", "titre 700", 2)).items.length, 1);
+  assert.equal((await call("searchResults", "titre 700", 2)).items.length, 2);
   assert.equal((await call("extractDetails", BEASTARS)).id, BEASTARS);
   assert.ok((await call("extractChapters", BEASTARS)).length);
   await assert.rejects(call("extractDetails", uuid(9)), /tout public/);

@@ -28,6 +28,7 @@
     "2725e983-81c3-4a62-8e97-5027c5996c2b", // JoJo, partie 5
     "003e7fbf-f047-4783-a7df-1533a2a653d4", // Yowamushi Pedal
     "d00bd104-d9b2-4ee9-a088-b5065d1c406a", // A Certain Scientific Railgun
+    "b0b721ff-c388-4486-aa0f-c2b0bb321512", // Frieren
     // Classés « suggestive » par MangaDex, surtout pour leur violence.
     "1044287a-73df-48d0-b0b2-5327f32dd651", // JoJo, partie 7 en couleurs
     "7a9d76c3-42b9-4bcf-81d7-ad307d2ea971", // JoJo, partie 8 en couleurs
