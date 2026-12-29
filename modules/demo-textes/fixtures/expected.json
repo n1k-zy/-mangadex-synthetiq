@@ -1,0 +1,20 @@
+{
+  "page1": {
+    "items": [
+      { "id": "phare-de-sel", "title": "Le Phare de sel", "href": "https://example.com/oeuvres/phare-de-sel" },
+      { "id": "boulangerie-des-etoiles", "title": "La Boulangerie des étoiles", "href": "https://example.com/oeuvres/boulangerie-des-etoiles" }
+    ],
+    "hasMore": true
+  },
+  "page2": {
+    "items": [
+      { "id": "douze-minutes-de-pluie", "title": "Douze minutes de pluie", "href": "https://example.com/oeuvres/douze-minutes-de-pluie" }
+    ],
+    "hasMore": false
+  },
+  "chapters": [
+    { "id": "phare-de-sel.ch-1", "title": "La lampe éteinte", "href": "https://example.com/oeuvres/phare-de-sel/1", "number": 1, "language": "fr" },
+    { "id": "phare-de-sel.ch-2", "title": "Le bateau sans nom", "href": "https://example.com/oeuvres/phare-de-sel/2", "number": 2, "language": "fr" },
+    { "id": "phare-de-sel.ch-3", "title": "La marée du matin", "href": "https://example.com/oeuvres/phare-de-sel/3", "number": 3, "language": "fr" }
+  ]
+}

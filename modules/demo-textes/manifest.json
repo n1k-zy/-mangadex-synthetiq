@@ -1,0 +1,44 @@
+{
+  "id": "demo-textes",
+  "familyID": "demo-textes",
+  "legacyIDs": [],
+  "name": "Démo Textes",
+  "version": "1.0.0",
+  "contractVersion": 1,
+  "minimumAppVersion": "1.0.0",
+  "language": "fr",
+  "contentType": "text",
+  "contentRating": "safe",
+  "releaseTrack": "beta",
+  "status": "active",
+  "capabilities": [
+    "search",
+    "details",
+    "chapters",
+    "text"
+  ],
+  "baseURL": "https://example.com",
+  "universalLink": "https://example.com",
+  "allowedHosts": [
+    "example.com"
+  ],
+  "entry": {
+    "path": "modules/demo-textes/index.js",
+    "sha256": "d7373856df9017ee64864e99de24a991fbf994e9d745c3a4bfc8ca4c8153915e"
+  },
+  "icon": {
+    "path": "modules/demo-textes/icon.png",
+    "sha256": "3b05d3e836640632078794b30332a20811fcebccc21784471490bbfa9f5593f0"
+  },
+  "limits": {
+    "timeoutMilliseconds": 5000,
+    "maxConcurrentRequests": 1,
+    "maxResponseBytes": 1024,
+    "maxScriptBytes": 65536,
+    "cacheTTLSeconds": 0
+  },
+  "attribution": {
+    "author": "Démo Textes",
+    "website": "https://example.com"
+  }
+}
