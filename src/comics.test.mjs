@@ -210,8 +210,7 @@ test("avec le catalogue préparé, l'accueil tient en deux requêtes", async () 
 test("Manga FR ne demande que des mangas japonais", async () => {
   const { call } = load({ name: "manga-fr", origin: "ja" });
   assert.deepEqual(titles(await call("discoveryFeed", "popular")).slice(0, 2), ["Two", "Un été"]);
-  const home = await call("discoveryHome");
-  const sections = home.sections.filter(s=>s.id!=="editions"&&!s.id.startsWith("vf-"));
+  const { sections } = await call("discoveryHome");
   assert.deepEqual(sections.map((s) => s.title), ["Les plus connus", "Shōnen", "Romance", "Action et aventure", "Derniers chapitres", "Nouveautés"]);
   assert.equal(sections[1].items[0].title, "Un été");
 });
@@ -255,25 +254,4 @@ test("un catalogue en plusieurs fichiers est réuni dans l'ordre, même s'il en 
 
 test("une réponse jetée par l'app est signalée clairement", async () => {
   await assert.rejects(load({ dropped: "http" }).call("discoveryFeed", "popular"), /trop volumineuse/);
-});
-
-test("Fiches VF, pagination, alias et séparation des scans", async()=>{
-  const {call}=load({name:"manga-fr",origin:"ja"});
-  const found=new Set();
-  for(let page=1;page<20;page++){
-    const {items,hasMore}=await call("discoveryFeed","editions",page);
-    for(const item of items){
-      assert.ok(!found.has(item.id));
-      found.add(item.id);
-      assert.deepEqual(await call("extractChapters",item.id),[]);
-      assert.ok((await call("extractDetails",item.id)).genres.every(Boolean));
-    }
-    if(!hasMore)break;
-  }
-  assert.equal(found.size,117);
-  for(const [query,id,n] of [["DBZ","vf-dragonball",42],["Naruto","vf-naruto",72],["Tokyo Ghoul","vf-tokyoghoul",14]]){
-    assert.ok((await call("searchResults",query)).items.some(x=>x.id===id));
-    assert.ok((await call("extractDetails",id)).description.includes(", "+n+"."));
-  }
-  assert.ok(titles(await call("searchResults","__feed:vf-romance")).includes("Nana · Fiche VF"));
 });
