@@ -2,7 +2,7 @@
   "id": "mangadex-safe-v1",
   "familyID": "mangadex-safe",
   "name": "MangaDex (Safe)",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "language": "en",
   "contentType": "pageImages",
   "contentRating": "safe",
@@ -15,7 +15,8 @@
     "search",
     "details",
     "chapters",
-    "images"
+    "images",
+    "imageRequest"
   ],
   "baseURL": "https://api.mangadex.org",
   "universalLink": "https://mangadex.org",
