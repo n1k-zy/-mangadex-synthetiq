@@ -13,7 +13,7 @@ for (const [id, origin] of [["webtoon-fr", "ko"], ["manga-fr", "ja"]]) {
 }
 const index = json("index.json");
 index.generatedAt = new Date().toISOString().replace(/\.\d+Z$/, "Z");
-index.modules = ["manga-fr", "webtoon-fr"].map((id) => {
+index.modules = ["manga-fr", "webtoon-fr", "ma-bibliotheque"].map((id) => {
   const folder = `modules/${id}`;
   const manifest = { ...json(`${folder}/manifest.json`), entry: file(`${folder}/index.js`), icon: file(`${folder}/icon.png`) };
   save(`${folder}/manifest.json`, manifest);

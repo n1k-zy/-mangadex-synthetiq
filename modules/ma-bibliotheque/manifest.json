@@ -1,0 +1,48 @@
+{
+  "id": "ma-bibliotheque",
+  "familyID": "ma-bibliotheque",
+  "name": "Ma bibliothèque",
+  "version": "1.0.0",
+  "language": "fr",
+  "contentType": "pageImages",
+  "contentRating": "safe",
+  "releaseTrack": "beta",
+  "status": "active",
+  "legacyIDs": [],
+  "contractVersion": 1,
+  "minimumAppVersion": "2.5.55",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://MON-PC.tailXXXX.ts.net",
+  "universalLink": "https://github.com/n1k-zy/-mangadex-synthetiq",
+  "allowedHosts": [
+    "MON-PC.tailXXXX.ts.net"
+  ],
+  "entry": {
+    "path": "modules/ma-bibliotheque/index.js",
+    "sha256": "0f1688c9deff0e5be9f986e307c10fcfbb84697c8f4c9d7305a15b6a6bc8a062"
+  },
+  "icon": {
+    "path": "modules/ma-bibliotheque/icon.png",
+    "sha256": "c1927c6b478a8882177609506d59778262ae51672a52ea58b7e271bd7c5772d3"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "cacheTTLSeconds": 600
+  },
+  "attribution": {
+    "author": "n1k-zy",
+    "website": "https://github.com/n1k-zy/-mangadex-synthetiq"
+  }
+}
