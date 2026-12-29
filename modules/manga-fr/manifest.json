@@ -1,0 +1,54 @@
+{
+  "id": "manga-fr",
+  "familyID": "manga-fr",
+  "name": "Manga FR",
+  "version": "1.0.0",
+  "language": "fr",
+  "contentType": "pageImages",
+  "contentRating": "safe",
+  "releaseTrack": "beta",
+  "status": "active",
+  "legacyIDs": [],
+  "contractVersion": 1,
+  "minimumAppVersion": "2.5.55",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://api.mangadex.org",
+  "universalLink": "https://github.com/n1k-zy/-mangadex-synthetiq",
+  "allowedHosts": [
+    "api.mangadex.org",
+    "*.mangadex.network",
+    "kitsu.app",
+    "media.kitsu.app",
+    "graphql.anilist.co",
+    "s4.anilist.co",
+    "raw.githubusercontent.com"
+  ],
+  "entry": {
+    "path": "modules/manga-fr/index.js",
+    "sha256": "03e7e4fde3aa5eb5303eccbbe026232172d3f7ba4a1068ffe821e34da99be84f"
+  },
+  "icon": {
+    "path": "modules/manga-fr/icon.png",
+    "sha256": "7d670147941fceabf0a7400971e98f8d468ca0703d000117763544a603d9ec8d"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "cacheTTLSeconds": 600
+  },
+  "attribution": {
+    "author": "MangaDex et ses équipes de traduction",
+    "website": "https://mangadex.org"
+  }
+}
