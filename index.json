@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T18:18:23Z",
+  "generatedAt": "2026-12-29T21:10:19Z",
   "repository": {
     "id": "bibliotheque-fr",
     "name": "Bibliothèque FR",
@@ -13,7 +13,7 @@
       "id": "manga-fr",
       "familyID": "manga-fr",
       "name": "Manga FR",
-      "version": "1.2.1",
+      "version": "1.3.1",
       "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
@@ -21,7 +21,7 @@
       "status": "active",
       "manifest": {
         "path": "modules/manga-fr/manifest.json",
-        "sha256": "4666cf51ed3631762cde5c7ed30f783bf664eb7cb2bd19c354821ee643ebe83a"
+        "sha256": "308a913ce2599ab8cf5f3a7134ecc028dd17b638ff640c5d413ec8bac454dcf4"
       },
       "icon": {
         "path": "modules/manga-fr/icon.png",
