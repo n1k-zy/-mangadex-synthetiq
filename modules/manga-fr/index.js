@@ -365,3 +365,62 @@
   globalThis.SynthetiqModule = handlers;
   Object.assign(globalThis, handlers);
 })();
+
+// Extension de découverte réservée à Manga FR. Les fiches ne simulent jamais de chapitres.
+(() => {
+  const api = globalThis.SynthetiqModule;
+  const original = { ...api };
+  const labels = {s:"Shōnen",j:"Shōjo",n:"Seinen",r:"Romance",a:"Action et aventure",c:"Comédie",m:"Mystère",p:"Sport",f:"Science-fiction",h:"Horreur et surnaturel",i:"Isekai"};
+  const groups = {shonen:"s",romance:"r",shojo:"j",seinen:"n",action:"a",mystere:"m",horreur:"h",sport:"p",sf:"f",comedie:"c",isekai:"i"};
+  const key = s => s.normalize("NFD").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const series = [["Naruto","72","sa"],["One Piece","110+","sa"],["Dragon Ball","42","sa","Dragon Ball Z DBZ"],["Tokyo Ghoul","14","nh"],["L’Attaque des Titans","34","sah","Shingeki no Kyojin SNK Attack on Titan"],["Death Note","12","sm"],["Demon Slayer","23","sah","Kimetsu no Yaiba"],["Jujutsu Kaisen","30","sah","JJK"],["Bleach","74","sah"],["Hunter × Hunter","37+","sa","Hunter x Hunter HxH"],["My Hero Academia","42","sa","Boku no Hero Academia MHA"],["Fullmetal Alchemist","27","sa","FMA"],["Chainsaw Man","18+","sah"],["One-Punch Man","30+","nac","One Punch Man OPM"],["Berserk","41+","nah"],["Dragon Ball Super","23+","sa"],["Tokyo Ghoul:re","16","nh"],["Boruto Naruto Next Generations","20","sa"],["Boruto Two Blue Vortex","3+","sa"],["Fairy Tail","63","sa"],["Black Clover","36+","sa"],["Tokyo Revengers","31","sa"],["Dr. Stone","26+","saf"],["The Promised Neverland","20","smh"],["Assassination Classroom","21","sc"],["Soul Eater","25","sah"],["Fire Force","34","sa"],["Seven Deadly Sins","41","sa","Nanatsu no Taizai"],["Blue Exorcist","30+","sah"],["D.Gray-man","28+","sah"],["Shaman King","32","sa"],["Yu Yu Hakusho","19","sa","Yuyu Hakusho"],["Saint Seiya","28","sa","Les Chevaliers du Zodiaque"],["Kenshin le vagabond","28","sa","Rurouni Kenshin"],["City Hunter","35","sa","Nicky Larson"],["GTO","25","sc","Great Teacher Onizuka"],["Ranma 1/2","38","scr"],["Inu-Yasha","56","sar","Inuyasha"],["Magi","37","sa"],["Toriko","43","sa"],["Reborn!","42","sa"],["Food Wars!","36","sc"],["Haikyu!!","45","sp","Haikyuu"],["Blue Lock","25+","sp"],["Slam Dunk","31","sp"],["Kuroko’s Basket","30","sp","Kuroko no Basket"],["Eyeshield 21","37","sp"],["Captain Tsubasa","37","sp","Olive et Tom"],["Hajime no Ippo","46+","sp","Ippo"],["Bakuman","20","sc"],["Spy × Family","14+","sac","Spy x Family"],["Dandadan","15+","sach"],["Kaiju No 8","13+","sa","Kaiju 8"],["Sakamoto Days","18+","sac"],["Frieren","12+","sa","Sousou no Frieren"],["Hell’s Paradise","13","sah","Jigokuraku"],["Mashle","18","sac"],["Mob Psycho 100","16","sac"],["Détective Conan","100+","sm","Detective Conan"],["JoJo’s Bizarre Adventure Phantom Blood","5","sa","Jojo"],["JoJo’s Bizarre Adventure Battle Tendency","7","sa"],["JoJo’s Bizarre Adventure Stardust Crusaders","16","sa"],["JoJo’s Bizarre Adventure Diamond is Unbreakable","18","sa"],["JoJo’s Bizarre Adventure Golden Wind","17","sa"],["JoJo’s Bizarre Adventure Stone Ocean","17","sa"],["Vinland Saga","28+","na"],["Vagabond","37+","na"],["Kingdom","70+","na"],["Monster","18","nm"],["20th Century Boys","22","nmf"],["Pluto","8","nmf"],["Akira","6","naf"],["Gantz","37","nafh"],["Parasite","10","nfh","Kiseiju"],["Ajin","17","nah"],["Erased","9","nm"],["Bonne nuit Punpun","13","n","Oyasumi Punpun"],["Oshi no Ko","16","nm"],["Kaguya-sama Love is War","28","nrc"],["Les Carnets de l’apothicaire","13+","nm","Kusuriya no Hitorigoto"],["Nana","21+","jr"],["Fruits Basket","23","jrc"],["Sailor Moon","12","ja"],["Card Captor Sakura","12","ja","Cardcaptor Sakura"],["Vampire Knight","19","jrh"],["Blue Spring Ride","13","jr","Ao Haru Ride"],["Orange","7","jrf"],["Sawako","30","jr","Kimi ni Todoke"],["Lovely Complex","17","jrc"],["Maid Sama!","18","jrc"],["Divine Nanami","25","jr","Kamisama Kiss"],["Yona princesse de l’aube","40+","jra","Akatsuki no Yona"],["A Sign of Affection","10+","jr"],["Your Lie in April","11","sr","Shigatsu wa Kimi no Uso"],["A Silent Voice","7","s","Koe no Katachi"],["Your Name","3","rf","Kimi no Na wa"],["Horimiya","16+","src"],["The Quintessential Quintuplets","14","src"],["Rent-A-Girlfriend","25+","src"],["Komi cherche ses mots","15+","src"],["Blue Box","12+","srp"],["Sexy Cosplay Doll","12+","nrc","My Dress-Up Darling"],["Otaku Otaku","11","rc","Wotakoi"],["Beastars","22","sr"],["Claymore","27","sah"],["Pandora Hearts","24","sah"],["Black Butler","33+","sh","Kuroshitsuji"],["Soul Eater Not!","5","sc"],["Chobits","8","nrf"],["Blame!","10","nf"],["Dr Slump","18","sc"],["Astra Lost in Space","5","sf"],["The Ancient Magus Bride","18+","sr"],["Moi quand je me réincarne en Slime","24+","sai"],["Overlord","16+","nai"],["The Rising of the Shield Hero","22+","ai"],["Mushoku Tensei","18+","ai"]].map(([title,count,codes,aliases=""]) => {
+    const slug = key(title);
+    const id = "vf-"+slug;
+    const image = "https://raw.githubusercontent.com/n1k-zy/-mangadex-synthetiq/HEAD/modules/manga-fr/icon.png";
+    const href = "https://github.com/n1k-zy/-mangadex-synthetiq/blob/main/TOMES.md#"+id;
+    const item = {id,title:title+" · Fiche VF",image,href};
+    const genres = [...codes].map(k=>labels[k]);
+    const volumes = Array.from({length:parseInt(count,10)},(_,i)=>i+1);
+    const description = "Repères d’édition française • Aucun scan dans cette fiche.\n"+
+      (aliases ? "Autres noms : "+aliases+"\n" : "")+
+      (count.endsWith("+")?"Liste partielle. ":"")+"Tomes référencés : "+volumes.join(", ")+".\nRecherche par tome : "+href;
+    return {item,slug,codes,names:[slug,key(aliases),...aliases.split(" ").filter(x=>x==="DBZ"||x==="SNK"||x==="HxH").map(key)],details:{...item,cover:image,genres,description,author:"",status:""}};
+  });
+  const byID = new Map(series.map(s=>[s.item.id,s]));
+  const select = name => name==="editions" ? series : series.filter(s=>s.codes.includes(groups[name]));
+  const section = (name,title,entries) => ({id:name,title,items:entries.slice(0,15).map(s=>s.item)});
+  const pages = (entries,page) => {
+    if(!Number.isInteger(page)||page<1) throw new Error("Page invalide : "+page);
+    return {items:entries.slice(24*(page-1),24*page).map(s=>s.item),hasMore:entries.length>24*page};
+  };
+  const overrides = {
+    async discoveryHome(){
+      const home = await original.discoveryHome().catch(()=>({sections:[]}));
+      const shelves = [section("editions","Œuvres incontournables · Fiches VF",series)];
+      for(const [name,code] of Object.entries(groups)){
+        shelves.push(section("vf-"+name,labels[code]+" · Fiches VF",select(name)));
+      }
+      return {sections:[shelves[0],...home.sections,...shelves.slice(1)]};
+    },
+    async discoveryFeed(name,page=1){
+      if(name==="editions")return pages(series,page);
+      if(name.startsWith("vf-")&&Object.prototype.hasOwnProperty.call(groups,name.slice(3)))return pages(select(name.slice(3)),page);
+      return original.discoveryFeed(name,page);
+    },
+    async searchResults(query,page=1){
+      const q=String(query||"").trim();
+      if(q.startsWith("__feed:"))return overrides.discoveryFeed(q.slice(7),page);
+      const term=key(q);
+      const hits=term?series.filter(s=>s.names.some(n=>n.includes(term))):[];
+      if(!hits.length)return original.searchResults(query,page);
+      hits.sort((a,b)=>Number(b.names.includes(term))-Number(a.names.includes(term)));
+      const refs=pages(hits,page);
+      const live=await original.searchResults(query,page).catch(()=>({items:[],hasMore:false}));
+      return {items:[...live.items,...refs.items],hasMore:refs.hasMore||live.hasMore};
+    },
+    async extractDetails(id){return (byID.get(id)||{}).details || original.extractDetails(id);},
+    async extractChapters(id){return byID.has(id)?[]:original.extractChapters(id);}
+  };
+  Object.assign(api,overrides);
+  Object.assign(globalThis,overrides);
+})();

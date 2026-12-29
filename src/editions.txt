@@ -1,0 +1,117 @@
+Naruto|72|sa
+One Piece|110+|sa
+Dragon Ball|42|sa|Dragon Ball Z DBZ
+Tokyo Ghoul|14|nh
+L’Attaque des Titans|34|sah|Shingeki no Kyojin SNK Attack on Titan
+Death Note|12|sm
+Demon Slayer|23|sah|Kimetsu no Yaiba
+Jujutsu Kaisen|30|sah|JJK
+Bleach|74|sah
+Hunter × Hunter|37+|sa|Hunter x Hunter HxH
+My Hero Academia|42|sa|Boku no Hero Academia MHA
+Fullmetal Alchemist|27|sa|FMA
+Chainsaw Man|18+|sah
+One-Punch Man|30+|nac|One Punch Man OPM
+Berserk|41+|nah
+Dragon Ball Super|23+|sa
+Tokyo Ghoul:re|16|nh
+Boruto Naruto Next Generations|20|sa
+Boruto Two Blue Vortex|3+|sa
+Fairy Tail|63|sa
+Black Clover|36+|sa
+Tokyo Revengers|31|sa
+Dr. Stone|26+|saf
+The Promised Neverland|20|smh
+Assassination Classroom|21|sc
+Soul Eater|25|sah
+Fire Force|34|sa
+Seven Deadly Sins|41|sa|Nanatsu no Taizai
+Blue Exorcist|30+|sah
+D.Gray-man|28+|sah
+Shaman King|32|sa
+Yu Yu Hakusho|19|sa|Yuyu Hakusho
+Saint Seiya|28|sa|Les Chevaliers du Zodiaque
+Kenshin le vagabond|28|sa|Rurouni Kenshin
+City Hunter|35|sa|Nicky Larson
+GTO|25|sc|Great Teacher Onizuka
+Ranma 1/2|38|scr
+Inu-Yasha|56|sar|Inuyasha
+Magi|37|sa
+Toriko|43|sa
+Reborn!|42|sa
+Food Wars!|36|sc
+Haikyu!!|45|sp|Haikyuu
+Blue Lock|25+|sp
+Slam Dunk|31|sp
+Kuroko’s Basket|30|sp|Kuroko no Basket
+Eyeshield 21|37|sp
+Captain Tsubasa|37|sp|Olive et Tom
+Hajime no Ippo|46+|sp|Ippo
+Bakuman|20|sc
+Spy × Family|14+|sac|Spy x Family
+Dandadan|15+|sach
+Kaiju No 8|13+|sa|Kaiju 8
+Sakamoto Days|18+|sac
+Frieren|12+|sa|Sousou no Frieren
+Hell’s Paradise|13|sah|Jigokuraku
+Mashle|18|sac
+Mob Psycho 100|16|sac
+Détective Conan|100+|sm|Detective Conan
+JoJo’s Bizarre Adventure Phantom Blood|5|sa|Jojo
+JoJo’s Bizarre Adventure Battle Tendency|7|sa
+JoJo’s Bizarre Adventure Stardust Crusaders|16|sa
+JoJo’s Bizarre Adventure Diamond is Unbreakable|18|sa
+JoJo’s Bizarre Adventure Golden Wind|17|sa
+JoJo’s Bizarre Adventure Stone Ocean|17|sa
+Vinland Saga|28+|na
+Vagabond|37+|na
+Kingdom|70+|na
+Monster|18|nm
+20th Century Boys|22|nmf
+Pluto|8|nmf
+Akira|6|naf
+Gantz|37|nafh
+Parasite|10|nfh|Kiseiju
+Ajin|17|nah
+Erased|9|nm
+Bonne nuit Punpun|13|n|Oyasumi Punpun
+Oshi no Ko|16|nm
+Kaguya-sama Love is War|28|nrc
+Les Carnets de l’apothicaire|13+|nm|Kusuriya no Hitorigoto
+Nana|21+|jr
+Fruits Basket|23|jrc
+Sailor Moon|12|ja
+Card Captor Sakura|12|ja|Cardcaptor Sakura
+Vampire Knight|19|jrh
+Blue Spring Ride|13|jr|Ao Haru Ride
+Orange|7|jrf
+Sawako|30|jr|Kimi ni Todoke
+Lovely Complex|17|jrc
+Maid Sama!|18|jrc
+Divine Nanami|25|jr|Kamisama Kiss
+Yona princesse de l’aube|40+|jra|Akatsuki no Yona
+A Sign of Affection|10+|jr
+Your Lie in April|11|sr|Shigatsu wa Kimi no Uso
+A Silent Voice|7|s|Koe no Katachi
+Your Name|3|rf|Kimi no Na wa
+Horimiya|16+|src
+The Quintessential Quintuplets|14|src
+Rent-A-Girlfriend|25+|src
+Komi cherche ses mots|15+|src
+Blue Box|12+|srp
+Sexy Cosplay Doll|12+|nrc|My Dress-Up Darling
+Otaku Otaku|11|rc|Wotakoi
+Beastars|22|sr
+Claymore|27|sah
+Pandora Hearts|24|sah
+Black Butler|33+|sh|Kuroshitsuji
+Soul Eater Not!|5|sc
+Chobits|8|nrf
+Blame!|10|nf
+Dr Slump|18|sc
+Astra Lost in Space|5|sf
+The Ancient Magus Bride|18+|sr
+Moi quand je me réincarne en Slime|24+|sai
+Overlord|16+|nai
+The Rising of the Shield Hero|22+|ai
+Mushoku Tensei|18+|ai
