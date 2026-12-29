@@ -1,50 +1,50 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-29T16:10:52Z",
+  "generatedAt": "2026-12-29T16:28:30Z",
   "repository": {
-    "id": "community-mangadex-books",
-    "name": "Community MangaDex Sources",
-    "owner": "Synthetiq Books community contributors",
-    "homepage": "https://synthetiq.uk/books/docs/",
-    "universalLink": "https://mangadex.org/"
+    "id": "bibliotheque-fr",
+    "name": "Bibliothèque FR",
+    "owner": "nayib-crypto-edilov",
+    "homepage": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq",
+    "universalLink": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq"
   },
   "modules": [
     {
-      "id": "mangadex-safe-v1",
-      "familyID": "mangadex-safe",
-      "name": "MangaDex (Safe)",
-      "version": "1.0.3",
-      "language": "en",
+      "id": "bd-fr",
+      "familyID": "bd-fr",
+      "name": "BD & Mangas FR",
+      "version": "1.0.0",
+      "language": "fr",
       "contentType": "pageImages",
       "contentRating": "safe",
       "releaseTrack": "beta",
       "status": "active",
       "manifest": {
-        "path": "modules/mangadex/manifest.json",
-        "sha256": "26670f3ff87699657f1454a75c7edfaf875646852a1aabea23b499a3799a3490"
+        "path": "modules/bd-fr/manifest.json",
+        "sha256": "d2787308ce5021cb9bea8440e9327cf6a0e2b8df2b82aad0c8e5a97623f052a9"
       },
       "icon": {
-        "path": "modules/mangadex/icon.png",
-        "sha256": "3f347d769f3d5dfd7de5d83f41ed358e5ea834ee223d1dfb921fedb11e0b0113"
+        "path": "modules/bd-fr/icon.png",
+        "sha256": "2ae746ff3946d11b0226e72300ac7e03440f81a824ed9f3eed0f26e73aca29c3"
       }
     },
     {
-      "id": "demo-textes",
-      "familyID": "demo-textes",
-      "name": "Démo Textes",
+      "id": "romans-fr",
+      "familyID": "romans-fr",
+      "name": "Romans FR",
       "version": "1.0.0",
       "language": "fr",
-      "contentType": "text",
-      "contentRating": "safe",
+      "contentType": "publication",
+      "contentRating": "unknown",
       "releaseTrack": "beta",
       "status": "active",
       "manifest": {
-        "path": "modules/demo-textes/manifest.json",
-        "sha256": "f4525e76e607d9f8bbb0f7bfb2cc6a695b8b8142f149a4a969e427d2b7a6b2d5"
+        "path": "modules/romans-fr/manifest.json",
+        "sha256": "fb1d912022be05039184914231968ec7f566d6569a4a39de2c3566c30bc8098a"
       },
       "icon": {
-        "path": "modules/demo-textes/icon.png",
-        "sha256": "3b05d3e836640632078794b30332a20811fcebccc21784471490bbfa9f5593f0"
+        "path": "modules/romans-fr/icon.png",
+        "sha256": "179da311cb0f825ec9e73864f55d9f6ee9ad98578076761fdc46cbc1e9ac32b4"
       }
     }
   ]

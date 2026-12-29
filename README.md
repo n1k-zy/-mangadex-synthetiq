@@ -1,44 +1,33 @@
-# MangaDex for Synthetiq Books
+# Bibliothèque FR pour Synthetiq Books
 
-A community source adapter for Synthetiq Books Module Contract 1 / Repository Schema 1.
-It searches MangaDex's public API and exposes **safe-rated English manga only** (`contentRating[]=safe`).
+Deux modules, tout en français :
 
-## Features
+| Module | Contenu | Source |
+|---|---|---|
+| BD & Mangas FR | mangas, manhwas, webtoons, manhuas, et la BD libre *Pepper & Carrot* | API publique de MangaDex ; peppercarrot.com |
+| Romans FR | romans du domaine public, texte intégral en EPUB | Projet Gutenberg |
 
-- Search, popular and recently updated discovery feeds
-- Manga metadata, author/artist and tags
-- Cover thumbnails from AniList (via the AniList ID MangaDex provides), falling back to MangaDex
-- English chapter listings with scanlation-group names in chapter labels; chapters that MangaDex only links to on the publisher's site, or has removed, are not listed because they have no pages to read
-- Ordered chapter page-image URLs from MangaDex@Home
-- Stable MangaDex UUIDs for manga and chapter IDs
+## Installer
 
-## Important policy and content notes
+Dans Synthetiq Books, ajoute l'adresse de ce dépôt aux sources, puis installe les modules dans **Extensions**.
 
-- MangaDex's API acceptable-use policy requires credit to MangaDex and, when chapter reading is offered, scanlation groups; it prohibits ads and paid services on apps/sites using its API.
-- The module includes group names in chapter labels when the API supplies them. A missing group name is explicitly identified as unlisted.
-- MangaDex group removal requests must be honored. The module has a `REMOVED_GROUP_IDS` list in `modules/mangadex/index.js`; maintainers must add the requesting group's MangaDex UUID and publish an updated version. This is a manual maintenance requirement, not an automatic monitoring service.
-- `safe` is MangaDex's content-rating classification, not a guarantee that every page is suitable for every age or jurisdiction. Review the source's current policies and local requirements before distribution.
-- MangaDex content remains subject to its own rights holders and provider terms. This adapter does not grant redistribution rights.
-- No login, account access, scraping, challenge bypass, DRM circumvention, or credentials are used.
+## Ce qui est affiché
 
-## Install
+- Uniquement des titres classés tout public, avec une couverture et un chapitre 1 lisible en français.
+- Les chapitres qui renvoient chez un éditeur, retirés ou sans page ne sont pas listés.
+- Tout est lu en direct : un nouveau chapitre apparaît dès sa mise en ligne, sans mise à jour du module.
 
-Host the loose repository files in a public GitHub repository you control. In Synthetiq Books, add the repository URL under Source Links / Manage Repositories, then install the module under Sources → Extensions. The repository URL should resolve to `index.json` (or use the direct raw `index.json` URL).
+## Crédits et droits
 
-## Validation status
+- MangaDex (https://mangadex.org) et les équipes de traduction, citées dans le titre de chaque chapitre.
+- Couvertures : Kitsu (https://kitsu.app) et AniList (https://anilist.co), usage non commercial.
+- *Pepper & Carrot* de David Revoy, licence CC BY 4.0 (https://www.peppercarrot.com).
+- Projet Gutenberg (https://www.gutenberg.org) : livres du domaine public aux États-Unis ; vérifie la situation dans ton pays.
 
-The authoring package includes a local fixture test. Run:
+Les œuvres restent la propriété de leurs auteurs. Ce dépôt n'héberge aucune œuvre, ne contourne aucune protection et n'est affilié ni à ces sites ni à Synthetiq.
+
+## Tests
 
 ```sh
-node --check modules/mangadex/index.js
-node test-module.js
+node --test modules/bd-fr/test.mjs modules/romans-fr/test.mjs
 ```
-
-The Synthetiq native validator and actual iOS/Android runtime are not included in this package. A successful local test does not certify native installation, live API access, image decoding, or playback. The `fetchv2` bridge response shape and allowed-host policy should be confirmed on the target Books build before publication.
-
-## Attribution
-
-MangaDex: https://mangadex.org/
-MangaDex API documentation: https://api.mangadex.org/docs/
-Covers: AniList, https://anilist.co/ (free for non-commercial use, see https://docs.anilist.co/guide/terms-of-use)
-This is an independent community adapter and is not affiliated with MangaDex or Synthetiq.

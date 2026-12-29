@@ -1,0 +1,54 @@
+{
+  "id": "bd-fr",
+  "familyID": "bd-fr",
+  "name": "BD & Mangas FR",
+  "version": "1.0.0",
+  "language": "fr",
+  "contentType": "pageImages",
+  "contentRating": "safe",
+  "releaseTrack": "beta",
+  "status": "active",
+  "legacyIDs": [],
+  "contractVersion": 1,
+  "minimumAppVersion": "2.5.55",
+  "capabilities": [
+    "popular",
+    "latest",
+    "search",
+    "details",
+    "chapters",
+    "images",
+    "imageRequest",
+    "discovery"
+  ],
+  "baseURL": "https://api.mangadex.org",
+  "universalLink": "https://github.com/nayib-crypto-edilov/-mangadex-synthetiq",
+  "allowedHosts": [
+    "api.mangadex.org",
+    "*.mangadex.network",
+    "kitsu.app",
+    "media.kitsu.app",
+    "graphql.anilist.co",
+    "s4.anilist.co",
+    "www.peppercarrot.com"
+  ],
+  "entry": {
+    "path": "modules/bd-fr/index.js",
+    "sha256": "4964b7a442c9a67c1bdc1ca437116d28b6e8ac1ff861c68037eafe17f1d48bf4"
+  },
+  "icon": {
+    "path": "modules/bd-fr/icon.png",
+    "sha256": "2ae746ff3946d11b0226e72300ac7e03440f81a824ed9f3eed0f26e73aca29c3"
+  },
+  "limits": {
+    "timeoutMilliseconds": 30000,
+    "maxConcurrentRequests": 4,
+    "maxResponseBytes": 8388608,
+    "maxScriptBytes": 524288,
+    "cacheTTLSeconds": 300
+  },
+  "attribution": {
+    "author": "MangaDex et ses équipes de traduction ; David Revoy (Pepper & Carrot)",
+    "website": "https://mangadex.org"
+  }
+}
