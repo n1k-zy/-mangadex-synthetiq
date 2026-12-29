@@ -1,12 +1,11 @@
 # Bibliothèque FR pour Synthetiq Books
 
-Trois modules, tout en français :
+Deux modules, tout en français :
 
 | Module | Contenu | Source |
 |---|---|---|
 | Manga FR | mangas japonais traduits en français, rangés par catégorie : shōnen, romance, action, isekai, seinen, shōjo… | API publique de MangaDex |
 | Webtoons FR | webtoons coréens traduits en français | API publique de MangaDex |
-| Ma bibliothèque | les mangas de ton propre serveur Komga | ton serveur, à relier dans `modules/ma-bibliotheque` |
 
 ## Installer
 
@@ -28,7 +27,7 @@ Les œuvres restent la propriété de leurs auteurs. Ce dépôt n'héberge aucun
 
 ## Modifier
 
-`src/comics.js` est la source commune de Manga FR et Webtoons FR. Après un changement, augmente la version dans les manifestes, puis :
+`src/comics.js` est la source commune des deux modules. Après un changement, augmente la version dans les manifestes, puis :
 
 ```sh
 node tools/build.mjs
