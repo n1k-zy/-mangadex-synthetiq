@@ -13,9 +13,10 @@ const release = (m) => ({ id: `c${m.id}`, type: "chapter", attributes: {}, relat
 // 1 : titre français ; 2 : anglais, couverture AniList seule ; 3 : aucune couverture ; 5+ : remplissage
 const index = [
   manga(1, { altTitles: [{ en: "One" }, { ja: "一" }, { fr: "Un été" }], description: { en: "English", fr: "Résumé de **[l'œuvre](https://x.example)**.\n\n---\n\n- [Bande-annonce](https://x.example)" } }),
-  manga(2, { altTitles: [{ ja: "二" }, { en: "Two" }], links: { al: "2" }, tags: [{ attributes: { name: { en: "Action" } } }] }),
+  manga(2, { altTitles: [{ ja: "二" }, { en: "Two" }], links: { al: "2" }, status: "completed", lastChapter: "2", tags: [{ attributes: { name: { en: "Action" } } }] }),
   manga(3, { links: null }),
-  ...Array.from({ length: 200 }, (_, i) => manga(i + 5)),
+  manga(5, { status: "completed", lastChapter: "50" }), // terminé, mais il manque presque tout en français
+  ...Array.from({ length: 199 }, (_, i) => manga(i + 6)),
 ];
 // Une histoire courte n'a pas de numéro de chapitre ; un bonus sans numéro ne suffit pas à lister une série.
 const oneshot = { ...release(manga(600, { tags: [{ attributes: { name: { en: "Oneshot" } } }] })), attributes: { chapter: null } };
@@ -85,6 +86,11 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
         // Two est le plus connu, puis Un été ; les autres sont d'autant moins suivis que leur numéro est petit.
         const follows = (id) => ({ [uuid(2)]: 9000, [uuid(1)]: 8000 })[id] ?? Number(id.slice(-12));
         return json({ statistics: Object.fromEntries(wanted.map((id) => [id, { follows: follows(id) }])) });
+      }
+      if (url.pathname === "/manga") {
+        assert.equal(origin, "ja");
+        assert.deepEqual(q.getAll("contentRating[]"), ["safe"]);
+        return json({ data: q.getAll("ids[]").map((id) => ({ ...manga(700), id })) });
       }
       if (url.pathname.endsWith("/feed")) return json({ total: 5, data: [
         { id: "ext", attributes: { chapter: "1", pages: 0, externalUrl: "https://editeur.example" }, relationships: [] },
@@ -234,8 +240,9 @@ test("Manga FR ouvre sur les titres vus en anime, du plus connu au moins connu",
   const built = await load({ name: "manga-fr", origin: "ja" }).call("buildCatalogue");
   const { call } = load({ name: "manga-fr", origin: "ja", catalogue: built });
   const { sections } = await call("discoveryHome");
-  assert.deepEqual(sections.slice(0, 2).map((s) => [s.title, s.items[0].title]), [["Vus en anime", "Un été"], ["Les plus connus", "Titre 50"]]);
+  assert.deepEqual(sections.slice(0, 3).map((s) => [s.title, s.items[0].title]), [["Vus en anime", "Un été"], ["Séries complètes", "Two"], ["Les plus connus", "Titre 50"]]);
   assert.deepEqual(titles(await call("discoveryFeed", "anime")), ["Un été"]);
+  assert.deepEqual(titles(await call("discoveryFeed", "complets")), ["Two"]);
 });
 
 test("sans classement AniList, le catalogue en place n'est pas remplacé", async () => {
@@ -273,4 +280,9 @@ test("un catalogue en plusieurs fichiers est réuni dans l'ordre, même s'il en 
 
 test("une réponse jetée par l'app est signalée clairement", async () => {
   await assert.rejects(load({ dropped: "http" }).call("discoveryFeed", "popular"), /trop volumineuse/);
+});
+
+test("les séries dont la numérotation continue la précédente sont ajoutées", async () => {
+  const { call } = load({ name: "manga-fr", origin: "ja" });
+  assert.equal((await call("searchResults", "titre 700")).items.length, 3);
 });

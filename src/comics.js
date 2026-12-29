@@ -19,6 +19,9 @@
   };
   // Un titre est lisible depuis le début s'il a l'un de ces chapitres ; « none » : les histoires courtes, sans numéro.
   const FIRST_CHAPTERS = ["0", "0.1", "1", "1.0", "1.1", "01", "001", "none"];
+  // JoJo parties 3, 4 et 5 : complètes en français, mais leur numérotation continue celle de la partie précédente.
+  const CONTINUED = ORIGIN === "ja"
+    ? ["0d545e62-d4cd-4e65-a65c-a5c46b794918", "5ed1f8fc-a119-4cbc-aeae-26ce2bd3f838", "2725e983-81c3-4a62-8e97-5027c5996c2b"] : [];
   const BATCH = 100;
   const PAGE_SIZE = 24;
   const HOME_SIZE = 15;
@@ -40,8 +43,8 @@
     "Video Games": "Jeux vidéo", "Virtual Reality": "Réalité virtuelle",
   };
   const DEMOGRAPHICS = { shounen: "Shōnen", seinen: "Seinen", shoujo: "Shōjo", josei: "Josei" };
-  // Seul le catalogue préparé sait quels titres ont un anime : sans lui, ce rayon est vide et donc caché.
-  const TOP_SHELVES = ORIGIN === "ja" ? [["anime", "Vus en anime", ["Anime"]]] : [];
+  // Seul le catalogue préparé sait quels titres ont un anime ou sont complets : sans lui, ces rayons sont vides et donc cachés.
+  const TOP_SHELVES = ORIGIN === "ja" ? [["anime", "Vus en anime", ["Anime"]], ["complets", "Séries complètes", ["Complet"]]] : [];
   const SHELVES = ORIGIN === "ja" ? [
     ["shonen", "Shōnen", ["shounen"]], ["romance", "Romance", ["Romance"]], ["action", "Action et aventure", ["Action", "Adventure", "Martial Arts"]],
     ["isekai", "Isekai et réincarnation", ["Isekai", "Reincarnation"]], ["seinen", "Seinen", ["seinen"]], ["shojo", "Shōjo et josei", ["shoujo", "josei"]],
@@ -182,6 +185,7 @@
   const entryOf = (manga) => ({
     id: manga.id, title: titleOf(manga), names: plain([...new Set(namesOf(manga).filter(([language]) => SEARCHED.includes(language)).map(([, name]) => text(name)))].join(" ")),
     genres: [manga.attributes.publicationDemographic, ...(manga.attributes.tags || []).map((tag) => tag.attributes.name.en)].filter(Boolean), kt: linkID(manga, "kt"), al: linkID(manga, "al"),
+    last: manga.attributes.status === "completed" ? Number(manga.attributes.lastChapter) || 0 : 0,
   });
   const itemOf = ({ id, title, cover }) => ({ id, title, href: `https://mangadex.org/title/${id}`, image: cover || covers.get(id) || "" });
   const uniqueMangas = (chapters) => [...new Map(chapters.flatMap((chapter) => related(chapter, "manga")).map((manga) => [manga.id, manga])).values()];
@@ -204,7 +208,8 @@
     const pages = await Promise.all(range(5).map(page));
     const count = Math.min(Math.ceil(pages[0].total / BATCH), 100);
     if (count > 5) pages.push(...await Promise.all(range(count - 5).map((i) => page(i + 5))));
-    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data).filter(startsHere)).map(entryOf).filter(({ kt, al }) => kt || al);
+    const continued = CONTINUED.length ? (await mangadex("/manga", { "ids[]": CONTINUED, "contentRating[]": ["safe"] })).data : [];
+    const mangas = uniqueMangas(pages.flatMap((entry) => entry.data).filter(startsHere)).concat(continued).map(entryOf).filter(({ kt, al }) => kt || al);
     const follows = await popularity(mangas);
     // « rank » garde l'ordre d'arrivée, du plus récent au plus ancien.
     return mangas.map((manga, rank) => ({ ...manga, rank })).sort((a, b) => (follows.get(b.id) || 0) - (follows.get(a.id) || 0));
@@ -376,6 +381,13 @@
     return found;
   }
 
+  // Terminée, et au moins 95 % des chapitres sont lisibles en français.
+  async function isComplete({ id, last }) {
+    if (last < 2) return false;
+    const numbers = (await extractChapters(id).catch(() => [])).map(({ number }) => Math.floor(number)).filter((number) => number >= 1);
+    return new Set(numbers).size >= last * 0.95;
+  }
+
   // Réservé à tools/catalogue.mjs : l'app ignore ce qui n'est pas annoncé dans le manifeste.
   async function buildCatalogue() {
     const mangas = await download();
@@ -387,8 +399,13 @@
     }
     const ranking = await anilistRanking(mangas);
     const popularity = ({ al }) => (ranking.get(al) || { popularity: 0 }).popularity;
-    return mangas.filter(({ id }) => covers.get(id)).sort((a, b) => popularity(b) - popularity(a)).map(({ kt, al, ...manga }) => ({
-      ...manga, genres: (ranking.get(al) || {}).anime ? ["Anime", ...manga.genres] : manga.genres, cover: covers.get(manga.id),
+    const sorted = mangas.filter(({ id }) => covers.get(id)).sort((a, b) => popularity(b) - popularity(a));
+    const complete = new Set();
+    // shortcut: les 800 plus connus, à une requête chacun ; au-delà, la préparation durerait trop longtemps.
+    if (ORIGIN === "ja") for (const manga of sorted.slice(0, 800)) if (await isComplete(manga)) complete.add(manga.id);
+    return sorted.map(({ kt, al, last, ...manga }) => ({
+      ...manga, cover: covers.get(manga.id),
+      genres: [(ranking.get(al) || {}).anime && "Anime", complete.has(manga.id) && "Complet", ...manga.genres].filter(Boolean),
     }));
   }
 
