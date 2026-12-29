@@ -40,6 +40,8 @@
     "Video Games": "Jeux vidéo", "Virtual Reality": "Réalité virtuelle",
   };
   const DEMOGRAPHICS = { shounen: "Shōnen", seinen: "Seinen", shoujo: "Shōjo", josei: "Josei" };
+  // Seul le catalogue préparé sait quels titres ont un anime : sans lui, ce rayon est vide et donc caché.
+  const TOP_SHELVES = ORIGIN === "ja" ? [["anime", "Vus en anime", ["Anime"]]] : [];
   const SHELVES = ORIGIN === "ja" ? [
     ["shonen", "Shōnen", ["shounen"]], ["romance", "Romance", ["Romance"]], ["action", "Action et aventure", ["Action", "Adventure", "Martial Arts"]],
     ["isekai", "Isekai et réincarnation", ["Isekai", "Reincarnation"]], ["seinen", "Seinen", ["seinen"]], ["shojo", "Shōjo et josei", ["shoujo", "josei"]],
@@ -237,7 +239,7 @@
     if (name === "latest") return latest();
     if (name === "new") return [...await library()].sort((a, b) => a.rank - b.rank);
     if (name === "popular") return library();
-    const [, , genres] = SHELVES.find(([id]) => id === name) || [];
+    const [, , genres] = [...TOP_SHELVES, ...SHELVES].find(([id]) => id === name) || [];
     if (!genres) throw new Error(`Rayon inconnu : ${name}`);
     return (await library()).filter((manga) => manga.genres.some((genre) => genres.includes(genre)));
   }
@@ -267,7 +269,7 @@
   }
 
   async function discoveryHome() {
-    const shelves = [["popular", "Les plus connus"], ...SHELVES, ["latest", "Derniers chapitres"], ["new", "Nouveautés"]];
+    const shelves = [...TOP_SHELVES, ["popular", "Les plus connus"], ...SHELVES, ["latest", "Derniers chapitres"], ["new", "Nouveautés"]];
     // Un rayon en panne ne doit pas vider tout l'accueil.
     const settled = await Promise.allSettled(shelves.map(async ([name]) => (await feed(name)).slice(0, HOME_SIZE)));
     if (settled.every((shelf) => shelf.status === "rejected")) throw settled[0].reason;
@@ -349,6 +351,31 @@
     return chapter.dataSaver.map((file) => ({ url: `${baseUrl}/data-saver/${chapter.hash}/${file}`, headers: { "User-Agent": USER_AGENT } }));
   }
 
+  // Notoriété et adaptation en anime d'après AniList : MangaDex met en avant beaucoup de titres de niche.
+  async function anilistRanking(mangas) {
+    const found = new Map();
+    for (const ids of chunks([...new Set(mangas.map(({ al }) => al).filter(Boolean))], 50)) {
+      const body = JSON.stringify({
+        query: "query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: MANGA) { id popularity relations { edges { relationType node { type } } } } } }",
+        variables: { ids: ids.map(Number) },
+      });
+      for (let attempt = 1; ; attempt += 1) {
+        try {
+          for (const { id, popularity, relations } of (await getJSON("https://graphql.anilist.co", body)).data.Page.media) {
+            const anime = relations.edges.some((edge) => edge.relationType === "ADAPTATION" && edge.node.type === "ANIME");
+            found.set(String(id), { popularity: Number(popularity) || 0, anime });
+          }
+          break;
+        } catch (error) {
+          if (attempt >= 3) throw error;
+          await sleep(60000);
+        }
+      }
+      await sleep(2500);
+    }
+    return found;
+  }
+
   // Réservé à tools/catalogue.mjs : l'app ignore ce qui n'est pas annoncé dans le manifeste.
   async function buildCatalogue() {
     const mangas = await download();
@@ -358,7 +385,11 @@
         await sleep(5000); // AniList accepte 30 requêtes par minute
       }
     }
-    return mangas.filter(({ id }) => covers.get(id)).map(({ kt, al, ...manga }) => ({ ...manga, cover: covers.get(manga.id) }));
+    const ranking = await anilistRanking(mangas);
+    const popularity = ({ al }) => (ranking.get(al) || { popularity: 0 }).popularity;
+    return mangas.filter(({ id }) => covers.get(id)).sort((a, b) => popularity(b) - popularity(a)).map(({ kt, al, ...manga }) => ({
+      ...manga, genres: (ranking.get(al) || {}).anime ? ["Anime", ...manga.genres] : manga.genres, cover: covers.get(manga.id),
+    }));
   }
 
   const handlers = { searchResults, extractDetails, extractChapters, extractImages, discoveryHome, discoveryFeed, buildCatalogue };

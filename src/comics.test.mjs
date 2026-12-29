@@ -22,7 +22,7 @@ const oneshot = { ...release(manga(600, { tags: [{ attributes: { name: { en: "On
 const bonus = { ...release(manga(601)), attributes: { chapter: null } };
 const unreadable = manga(999); // pas de chapitre 1 lisible : absent de l'index
 
-function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0, extras = false, dropped = "", parts = [] } = {}) {
+function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 200, anilist = 200, rate = 0, broken = "", silent = "", offline = 0, extras = false, dropped = "", parts = [], ranking = 200 } = {}) {
   const calls = [];
   let limited = rate;
   let cut = offline;
@@ -56,6 +56,13 @@ function load({ name = "webtoon-fr", origin = "ko", catalogue = null, kitsu = 20
       if (url.host === "graphql.anilist.co") {
         const { ids } = JSON.parse(body).variables;
         assert.ok(ids.length <= 50);
+        // Titre 50 est le plus connu hors de MangaDex ; Un été a été adapté en anime.
+        if (body.includes("popularity")) {
+          return json({ data: { Page: { media: ids.map((id) => ({
+            id, popularity: { 50: 90000, 1: 80000 }[id] || 0,
+            relations: { edges: id === 1 ? [{ relationType: "ADAPTATION", node: { type: "ANIME" } }] : [{ relationType: "SIDE_STORY", node: { type: "MANGA" } }] },
+          })) } } }, ranking);
+        }
         return json({ data: { Page: { media: ids.map((id) => ({ id, coverImage: { large: `https://s4.anilist.co/${id}.jpg` } })) } } }, anilist);
       }
       assert.equal(url.host, "api.mangadex.org");
@@ -220,7 +227,19 @@ test("le catalogue produit est complet et relisible par le module", async () => 
   assert.equal(built.length, 202);
   assert.deepEqual(Object.keys(built[0]).sort(), ["cover", "genres", "id", "names", "rank", "title"]);
   const { call } = load({ catalogue: built });
-  assert.deepEqual(titles(await call("discoveryFeed", "popular")).slice(0, 3), ["Two", "Un été", "Titre 204"]);
+  assert.deepEqual(titles(await call("discoveryFeed", "popular")).slice(0, 3), ["Titre 50", "Un été", "Two"]);
+});
+
+test("Manga FR ouvre sur les titres vus en anime, du plus connu au moins connu", async () => {
+  const built = await load({ name: "manga-fr", origin: "ja" }).call("buildCatalogue");
+  const { call } = load({ name: "manga-fr", origin: "ja", catalogue: built });
+  const { sections } = await call("discoveryHome");
+  assert.deepEqual(sections.slice(0, 2).map((s) => [s.title, s.items[0].title]), [["Vus en anime", "Un été"], ["Les plus connus", "Titre 50"]]);
+  assert.deepEqual(titles(await call("discoveryFeed", "anime")), ["Un été"]);
+});
+
+test("sans classement AniList, le catalogue en place n'est pas remplacé", async () => {
+  await assert.rejects(load({ ranking: 500 }).call("buildCatalogue"), /HTTP 500/);
 });
 
 test("une connexion coupée un instant est réessayée", async () => {
