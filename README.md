@@ -6,7 +6,8 @@ It searches MangaDex's public API and exposes **safe-rated English manga only** 
 ## Features
 
 - Search, popular and recently updated discovery feeds
-- Manga metadata, cover thumbnails, author/artist and tags
+- Manga metadata, author/artist and tags
+- Cover thumbnails from AniList (via the AniList ID MangaDex provides), falling back to MangaDex
 - English chapter listings with scanlation-group names in chapter labels
 - Ordered chapter page-image URLs from MangaDex@Home
 - Stable MangaDex UUIDs for manga and chapter IDs
@@ -30,7 +31,7 @@ The authoring package includes a local fixture test. Run:
 
 ```sh
 node --check modules/mangadex/index.js
-node tests/test-module.js
+node test-module.js
 ```
 
 The Synthetiq native validator and actual iOS/Android runtime are not included in this package. A successful local test does not certify native installation, live API access, image decoding, or playback. The `fetchv2` bridge response shape and allowed-host policy should be confirmed on the target Books build before publication.
@@ -39,4 +40,5 @@ The Synthetiq native validator and actual iOS/Android runtime are not included i
 
 MangaDex: https://mangadex.org/
 MangaDex API documentation: https://api.mangadex.org/docs/
+Covers: AniList, https://anilist.co/ (free for non-commercial use, see https://docs.anilist.co/guide/terms-of-use)
 This is an independent community adapter and is not affiliated with MangaDex or Synthetiq.

@@ -7,6 +7,9 @@
 
   const API = "https://api.mangadex.org";
   const SITE = "https://mangadex.org";
+  const ANILIST = "https://graphql.anilist.co";
+  // MangaDex refuses browser-like User-Agents, so always identify the reader honestly.
+  const USER_AGENT = "SynthetiqBooks-MangaDex/1.0 (https://synthetiq.uk/books/docs)";
   const PAGE_SIZE = 20;
   const CHAPTER_PAGE_SIZE = 100;
   const MAX_PAGES = 50;
@@ -43,20 +46,25 @@
   }
 
   async function getJSON(path, params) {
+    const suffix = params ? queryString(params) : "";
+    return requestJSON(API + path + (suffix ? "?" + suffix : ""));
+  }
+
+  async function requestJSON(url, body) {
     if (typeof globalThis.fetchv2 !== "function") {
       throw new Error("Synthetiq network bridge fetchv2 is unavailable.");
     }
-    const suffix = params ? queryString(params) : "";
-    const url = API + path + (suffix ? "?" + suffix : "");
+    const headers = { "User-Agent": USER_AGENT };
+    if (body) headers["Content-Type"] = headers.Accept = "application/json";
     const response = await globalThis.fetchv2(
       url,
-      { "User-Agent": "SynthetiqBooks-MangaDex/1.0 (https://synthetiq.uk/books/docs)" },
-      "GET",
-      null,
+      headers,
+      body ? "POST" : "GET",
+      body || null,
       { timeoutMilliseconds: 15000 }
     );
     if (response && typeof response.status === "number" && response.status >= 400) {
-      throw new Error("MangaDex API returned HTTP " + response.status + ".");
+      throw new Error((body ? "AniList" : "MangaDex") + " API returned HTTP " + response.status + ".");
     }
     if (response && typeof response.json === "function") return await response.json();
     if (response && typeof response.text === "function") return JSON.parse(await response.text());
@@ -72,18 +80,44 @@
     return filename ? "https://uploads.mangadex.org/covers/" + manga.id + "/" + encodeURIComponent(filename) + ".256.jpg" : undefined;
   }
 
+  function anilistID(manga) {
+    const links = (manga.attributes && manga.attributes.links) || {};
+    return /^\d+$/.test(links.al) ? Number(links.al) : 0;
+  }
+
+  // Books loads covers with a browser User-Agent, which uploads.mangadex.org refuses, and a
+  // module cannot set cover headers. Use the AniList cover that MangaDex itself links to.
+  async function anilistCovers(mangas) {
+    const covers = new Map();
+    const ids = mangas.map(anilistID).filter(Boolean);
+    if (!ids.length) return covers;
+    try {
+      const payload = await requestJSON(ANILIST, JSON.stringify({
+        query: "query ($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: MANGA) { id coverImage { large } } } }",
+        variables: { ids }
+      }));
+      for (const media of payload.data.Page.media) {
+        const url = textOf(media.coverImage && media.coverImage.large);
+        if (url.startsWith("https://s4.anilist.co/")) covers.set(media.id, url);
+      }
+    } catch (_) {
+      // Covers are optional: the catalogue must stay usable without AniList.
+    }
+    return covers;
+  }
+
   function safeManga(item) {
     const rating = item && item.attributes ? item.attributes.contentRating : "";
     return SAFE_RATINGS.includes(rating);
   }
 
-  function mangaRecord(item) {
+  function mangaRecord(item, covers) {
     const attributes = item.attributes || {};
     return {
       id: item.id,
       title: firstTitle(attributes),
       href: SITE + "/title/" + item.id,
-      image: coverURL(item)
+      image: covers.get(anilistID(item)) || coverURL(item)
     };
   }
 
@@ -108,7 +142,9 @@
     if (!isFeed && textOf(query)) params.title = textOf(query);
     const payload = await getJSON("/manga", params);
     const data = Array.isArray(payload && payload.data) ? payload.data : [];
-    const items = data.filter(safeManga).map(mangaRecord);
+    const safe = data.filter(safeManga);
+    const covers = await anilistCovers(safe);
+    const items = safe.map((item) => mangaRecord(item, covers));
     const total = Number(payload && payload.total);
     return { items, hasMore: Number.isFinite(total) ? offset + data.length < total : data.length === PAGE_SIZE };
   }
@@ -133,7 +169,7 @@
       id: manga.id,
       title: firstTitle(attributes),
       href: SITE + "/title/" + manga.id,
-      cover: coverURL(manga),
+      cover: (await anilistCovers([manga])).get(anilistID(manga)) || coverURL(manga),
       description: descriptionOf(attributes),
       author: Array.from(new Set(authors)).join(", "),
       status: textOf(attributes.status),
@@ -194,8 +230,11 @@
     const hash = textOf(chapter && chapter.hash);
     const files = chapter && Array.isArray(chapter.data) ? chapter.data : [];
     if (!baseUrl || !hash || !files.length) throw new Error("MangaDex did not provide readable page images for this chapter.");
-    return files.map((filename) => baseUrl.replace(/\/$/, "") + "/data/" + encodeURIComponent(hash) + "/" +
-      String(filename).split("/").map(encodeURIComponent).join("/"));
+    return files.map((filename) => ({
+      url: baseUrl.replace(/\/$/, "") + "/data/" + encodeURIComponent(hash) + "/" +
+        String(filename).split("/").map(encodeURIComponent).join("/"),
+      headers: { "User-Agent": USER_AGENT }
+    }));
   }
 
   globalThis.SynthetiqModule = {
