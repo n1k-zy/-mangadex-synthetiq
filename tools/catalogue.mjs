@@ -15,7 +15,8 @@ for (const id of ["webtoon-fr", "manga-fr"]) {
   try {
     const context = vm.createContext({ fetchv2, setTimeout });
     vm.runInContext(readFileSync(`modules/${id}/index.js`, "utf8"), context);
-    const titles = await context.SynthetiqModule.buildCatalogue();
+    // Les séries auxquelles il manque des chapitres français ne sont pas publiées.
+    const titles = (await context.SynthetiqModule.buildCatalogue()).filter(({ partial }) => !partial);
     const { total: before = 0 } = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
     // Une panne chez MangaDex ou Kitsu ne doit pas vider le catalogue en place.
     if (titles.length < 50 || titles.length < before * 0.8) throw new Error(`${titles.length} titres seulement, contre ${before} avant`);
